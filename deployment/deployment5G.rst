@@ -253,8 +253,10 @@ Edit sd-core-5g-values.yaml as following
 
 .. code-block:: yaml
 
-   sctplb:
-     deploy: true
+   5g-control-plane:
+     config:
+       sctplb:
+         deploy: true
 
 Enable AMF DB Store
 '''''''''''''''''''
@@ -262,11 +264,13 @@ Edit sd-core-5g-values.yaml as following
 
 .. code-block:: yaml
 
-   amf:
-     cfgFiles:
-       amfcfg.conf:
-         configuration:
-           enableDBStore: true
+   5g-control-plane:
+     config:
+       amf:
+         cfgFiles:
+           amfcfg.yaml:
+             configuration:
+               enableDBStore: true
 
 Enable SMF DB Store
 '''''''''''''''''''
@@ -274,11 +278,13 @@ Edit sd-core-5g-values.yaml as following
 
 .. code-block:: yaml
 
-   smf:
-     cfgFiles:
-       smfcfg.conf:
-         configuration:
-           enableDBStore: true
+   5g-control-plane:
+     config:
+       smf:
+         cfgFiles:
+           smfcfg.yaml:
+             configuration:
+               enableDBStore: true
 
 Enable UPF-Adapter
 ''''''''''''''''''
@@ -286,8 +292,10 @@ Edit sd-core-5g-values.yaml as following
 
 .. code-block:: yaml
 
-   upfadapter:
-     deploy: true
+   5g-control-plane:
+     config:
+       upfadapter:
+         deploy: true
 
 Enable NRF Keep-Alive
 ''''''''''''''''''''''
@@ -295,13 +303,15 @@ Edit sd-core-5g-values.yaml as following
 
 .. code-block:: yaml
 
-   nrf:
-     cfgFiles:
-       nrfcfg.conf:
-         configuration:
-           mongoDBStreamEnable: false
-           nfProfileExpiryEnable: true
-           nfKeepAliveTime: 60
+   5g-control-plane:
+     config:
+       nrf:
+         cfgFiles:
+           nrfcfg.yaml:
+             configuration:
+               mongoDBStreamEnable: false
+               nfProfileExpiryEnable: true
+               nfKeepAliveTime: 60
 
 Enable UE IP-Address allocation by UPF
 ''''''''''''''''''''''''''''''''''''''
@@ -311,13 +321,18 @@ Edit sd-core-5g-values.yaml as following
 
 .. code-block:: yaml
 
-   cpiface:
-     dnn: "internet"
-     hostname: "upf"
-     enable_ue_ip_alloc: true
-     ue_ip_pools:
-       - dnn: "internet"
-         pool: "192.168.0.0/24"
+   omec-user-plane:
+     config:
+       upf:
+         cfgFiles:
+           upf.jsonc:
+             cpiface:
+               dnn: "internet"
+               hostname: "upf"
+               enable_ue_ip_alloc: true
+               ue_ip_pools:
+                 - dnn: "internet"
+                   pool: "192.168.0.0/24"
 
 The single ``ue_ip_pool`` setting is deprecated. See :doc:`../configuration/config_upf` for the
 pool selection rules.
@@ -330,13 +345,18 @@ deployment-specific key (for example, as a mounted Secret) and reference it as f
 
 .. code-block:: yaml
 
-   nrf:
-     cfgFiles:
-       nrfcfg.conf:
-         configuration:
-           accessTokenKey: /path/to/nrf-token.key
+   5g-control-plane:
+     config:
+       nrf:
+         cfgFiles:
+           nrfcfg.yaml:
+             configuration:
+               accessTokenKey: /path/to/nrf-token.key
 
-If ``accessTokenKey`` is not set, the SBI TLS key (``sbi.tls.key``) is used. If no key can be loaded,
+The ``5g-control-plane`` chart does not mount extra files into the NRF pod, so the key file has
+to be added to the pod (for example, with a post-render patch that mounts a Secret).
+If ``accessTokenKey`` is not set, the SBI TLS key (``sbi.tls.key``) is used; with the chart
+defaults, that is the NRF's chart-issued TLS key (``/var/run/certs/tls.key``). If no key can be loaded,
 the NRF still starts and serves discovery and management, but access token requests fail with
 HTTP 500. A configured ``accessTokenKey`` that cannot be loaded aborts NRF startup. The ``kid``
 header of a token is the ``base64url`` SHA-256 of the PKIX-encoded public key.
@@ -345,14 +365,15 @@ Run the Network Functions as a Non-Root User
 ''''''''''''''''''''''''''''''''''''''''''''
 The control-plane network functions run as UID/GID 1000 (``podSecurityContext`` in the
 ``5g-control-plane`` chart). Set ``5g-control-plane.podSecurityContext`` to other IDs to change the
-user, or to ``null`` to run them as the images' default user (root).
+user, or to ``null`` to drop the pod security context and run them as the user set in each
+image (UID 1000 for the SD-Core images).
 
 Enable Core Dumps
 '''''''''''''''''
 With core dumps enabled, every control-plane pod gets a privileged init container, running as
 root, that sets the node's ``kernel.core_pattern`` to write cores to ``/tmp/coredump`` and gives
 the pod user that directory. The network functions themselves keep running as the non-root pod
-user. Cores land in ``config.coreDump.path`` on the node, which is created if missing.
+user. Cores land in ``5g-control-plane.config.coreDump.path`` on the node, which is created if missing.
 
 .. code-block:: yaml
 
@@ -373,15 +394,17 @@ The config should mention details about DNN, UE's IMSI and preferred IP-Address 
 
 .. code-block:: yaml
 
-   smf:
-     cfgFiles:
-       smfcfg.conf:
-         configuration:
-           staticIpInfo:
-           - dnn: internet
-             imsiIpInfo:
-               supi-123456789012341: "172.250.237.10"
-               supi-123456789012342: "172.250.237.11"
+   5g-control-plane:
+     config:
+       smf:
+         cfgFiles:
+           smfcfg.yaml:
+             configuration:
+               staticIpInfo:
+               - dnn: internet
+                 imsiIpInfo:
+                   supi-123456789012341: "172.250.237.10"
+                   supi-123456789012342: "172.250.237.11"
 
 Enable Custom IMSI with real UE 5G deployment
 '''''''''''''''''''''''''''''''''''''''''''''
