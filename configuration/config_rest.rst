@@ -103,9 +103,16 @@ for all users in this group.
    IMSIs can be added or removed using the PUT method.
 
 .. note::
+   The ``traffic-class`` of a device group becomes the subscribed default QoS of its
+   subscribers, so its ``qci`` must be a standardized Non-GBR 5QI (5, 6, 7, 8, 9, 10, 69, 70,
+   79 or 80, TS 23.501 clause 5.7.2.7). A device group with any other value is rejected.
+   When several IP domains apply, the Non-GBR traffic class with the lowest default priority
+   level (TS 23.501 Table 5.7.4-1) is used as the default, not the one with the lowest 5QI number.
+
+.. note::
    If UPF is configured to allocate UE addresses, you must add the address pool
-   configuration to the UPF deployment, even if you have already specified the UE
-   address pool in the slice configuration.
+   configuration to the UPF deployment (one ``ue_ip_pools`` entry per DNN), even if you
+   have already specified the UE address pool in the slice configuration.
 
 
 Network Slice Configuration
@@ -256,6 +263,35 @@ at address ``10.91.1.3``.
                }
            }
        ]
+   }
+
+An application filtering rule can also carry a guaranteed bit rate, with ``app-gbr-uplink`` and
+``app-gbr-downlink`` alongside the maximum rates ``app-mbr-uplink`` and ``app-mbr-downlink``. The
+rates are in the rule's ``bitrate-unit`` and are passed to the PCF in the slice policy. A guarantee
+may be set in one direction only. Use a GBR 5QI (for example, 1 to 4, 65 to 67, 71 to 76 or
+82 to 90) in the rule's ``traffic-class``; the PCF logs a warning when a guaranteed rate is
+configured against a standardized Non-GBR 5QI, since nothing would be guaranteed.
+
+.. code-block:: json
+
+   {
+       "rule-name": "voice",
+       "priority": 4,
+       "action": "permit",
+       "endpoint": "10.91.1.4",
+       "app-mbr-uplink": 2,
+       "app-mbr-downlink": 2,
+       "app-gbr-uplink": 1,
+       "app-gbr-downlink": 1,
+       "bitrate-unit": "Mbps",
+       "traffic-class":
+       {
+           "name": "voice",
+           "qci": 1,
+           "arp": 2,
+           "pdb": 100,
+           "pelr": 2
+       }
    }
 
 **DELETE Request** - Remove a network slice:

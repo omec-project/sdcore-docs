@@ -40,6 +40,8 @@ High Level Summary
     * AN Release
     * Network triggered Service Request
     * Xn based inter NG-RAN handover
+    * UPF usage reporting (PFCP URR with periodic, volume and time thresholds; TS 29.244)
+    * Per-DNN UE IP address pools in the UPF, selected by Network Instance
 
 * High Level Features Not supported
     * Charging Interfaces
@@ -207,7 +209,7 @@ NRF Compliance
         * NF Status Subscribe : Yes
         * NF Status Notify : No
         * NF Status Unsubscribe : Yes
-        * NF List Retrieval : Yes
+        * NF List Retrieval : Yes (TS 29.510 UriList, with paging)
         * NF Profile Retrieval : Yes
     * NF Discovery
         * NF Discover : Yes
