@@ -87,6 +87,36 @@ Production Environments - 5G
 
 To install SD-Core into your Kubernetes cluster, follow these steps:
 
+Step 0: Install the Database Operators
+''''''''''''''''''''''''''''''''''''''
+
+The SD-Core Helm charts no longer bundle the Bitnami MongoDB and Kafka charts. MongoDB is deployed
+through the `MongoDB Controllers for Kubernetes <https://github.com/mongodb/mongodb-kubernetes>`_
+operator (enabled by default), and Kafka, when enabled, through the
+`Strimzi Kafka Operator <https://strimzi.io>`_. Both operators and their CRDs are cluster
+prerequisites that must be installed, watching the SD-Core namespace, before the SD-Core chart:
+
+.. code-block:: bash
+
+   # MongoDB operator (required unless an external MongoDB is used)
+   helm repo add mongodb https://mongodb.github.io/helm-charts
+   helm install mongodb-kubernetes mongodb/mongodb-kubernetes -n sdcore-5g --create-namespace \
+     --set operator.watchNamespace=sdcore-5g
+
+   # Strimzi Kafka operator (only if 5g-control-plane.kafka.enabled is true)
+   helm repo add strimzi https://strimzi.io/charts/
+   helm install strimzi-kafka-operator strimzi/strimzi-kafka-operator -n sdcore-5g
+
+- MongoDB authentication is always on: set ``5g-control-plane.mongodb.password`` in your values file.
+  The chart builds the network functions' MongoDB URL itself (Service ``<name>-svc``), and the
+  configuration of AMF, NRF, PCF, SMF, UDR, UPF adapter and WebUI is rendered as Secrets instead
+  of ConfigMaps.
+- Every MongoDB member gets a persistent volume, so the cluster needs a default StorageClass.
+- To use an external MongoDB instead, set ``5g-control-plane.mongodb.enabled: false`` and point
+  ``5g-control-plane.config.mongodb.url`` and ``authUrl`` at it.
+- Kafka is disabled by default. The default Kafka version requires Strimzi 1.3.0 or later; with an
+  older operator, set ``5g-control-plane.kafka.version`` to a version it supports.
+
 Step 1: Clone SD-Core 5G Helm Chart
 ''''''''''''''''''''''''''''''''''''
 
@@ -116,11 +146,11 @@ in the ``sdcore-5g`` namespace:
 
 .. code-block:: bash
 
-   helm install -n sdcore-5g --create-namespace -f myvalues.yaml sdcore-5g \
-     ./sdcore-helm-charts
+   helm install -n sdcore-5g --create-namespace -f myvalues.yaml sdcore-5g .
 
 .. note::
-   Adjust the chart path (``./sdcore-helm-charts``) to match your local directory structure where you cloned the sdcore-helm-charts repository.
+   Adjust the chart path (``.``, the ``sdcore-helm-charts`` umbrella chart directory) to match your
+   local directory structure where you cloned the sdcore-helm-charts repository.
 
 **Verify the Installation**
 
@@ -205,6 +235,15 @@ It is important to understand usage of following flags
 - **Static UE IP-Address alloc** :
   Enable this config to reserve static UE IP-Address for any specific UE.
 
+- **NRF access token signing key** :
+  Provide a deployment-specific key that the NRF uses to sign OAuth2 access tokens.
+
+- **Non-root user** :
+  The network functions run as a non-root user by default; the user can be changed.
+
+- **Core dumps** :
+  Enable this config to collect core dumps of crashing network functions on the node.
+
 - **Custom IMSI support** :
   Employ this config to have custom IMSI(starts with leading zeroes) for development environment with real UE.
 
@@ -214,8 +253,10 @@ Edit sd-core-5g-values.yaml as following
 
 .. code-block:: yaml
 
-   sctplb:
-     deploy: true
+   5g-control-plane:
+     config:
+       sctplb:
+         deploy: true
 
 Enable AMF DB Store
 '''''''''''''''''''
@@ -223,11 +264,13 @@ Edit sd-core-5g-values.yaml as following
 
 .. code-block:: yaml
 
-   amf:
-     cfgFiles:
-       amfcfg.conf:
-         configuration:
-           enableDBStore: true
+   5g-control-plane:
+     config:
+       amf:
+         cfgFiles:
+           amfcfg.yaml:
+             configuration:
+               enableDBStore: true
 
 Enable SMF DB Store
 '''''''''''''''''''
@@ -235,11 +278,13 @@ Edit sd-core-5g-values.yaml as following
 
 .. code-block:: yaml
 
-   smf:
-     cfgFiles:
-       smfcfg.conf:
-         configuration:
-           enableDBStore: true
+   5g-control-plane:
+     config:
+       smf:
+         cfgFiles:
+           smfcfg.yaml:
+             configuration:
+               enableDBStore: true
 
 Enable UPF-Adapter
 ''''''''''''''''''
@@ -247,8 +292,10 @@ Edit sd-core-5g-values.yaml as following
 
 .. code-block:: yaml
 
-   upfadapter:
-     deploy: true
+   5g-control-plane:
+     config:
+       upfadapter:
+         deploy: true
 
 Enable NRF Keep-Alive
 ''''''''''''''''''''''
@@ -256,27 +303,89 @@ Edit sd-core-5g-values.yaml as following
 
 .. code-block:: yaml
 
-   nrf:
-     cfgFiles:
-       nrfcfg.conf:
-         configuration:
-           mongoDBStreamEnable: false
-           nfProfileExpiryEnable: true
-           nfKeepAliveTime: 60
+   5g-control-plane:
+     config:
+       nrf:
+         cfgFiles:
+           nrfcfg.yaml:
+             configuration:
+               mongoDBStreamEnable: false
+               nfProfileExpiryEnable: true
+               nfKeepAliveTime: 60
 
 Enable UE IP-Address allocation by UPF
 ''''''''''''''''''''''''''''''''''''''
 This is optional feature to allocate UE IP-Address via UPF rather than locally via SMF.
+The UPF keeps one address pool per DNN and picks it by the Network Instance the SMF sends.
 Edit sd-core-5g-values.yaml as following
 
 .. code-block:: yaml
 
-   cpiface:
-     dnn: "internet"
-     hostname: "upf"
-     enable_ue_ip_alloc: true
-     ue_ip_pool: "172.250.0.0/16"
+   omec-user-plane:
+     config:
+       upf:
+         cfgFiles:
+           upf.jsonc:
+             cpiface:
+               dnn: "internet"
+               hostname: "upf"
+               enable_ue_ip_alloc: true
+               ue_ip_pools:
+                 - dnn: "internet"
+                   pool: "192.168.0.0/24"
 
+The single ``ue_ip_pool`` setting is deprecated. See :doc:`../configuration/config_upf` for the
+pool selection rules.
+
+Configure the NRF Access Token Signing Key
+''''''''''''''''''''''''''''''''''''''''''
+The NRF signs OAuth2 access tokens (``/oauth2/token``) with a PEM private key (PKCS#8, PKCS#1 RSA
+or SEC1 EC): RSA of at least 2048 bits, ECDSA P-256/P-384/P-521, or Ed25519. Provision a
+deployment-specific key (for example, as a mounted Secret) and reference it as follows
+
+.. code-block:: yaml
+
+   5g-control-plane:
+     config:
+       nrf:
+         cfgFiles:
+           nrfcfg.yaml:
+             configuration:
+               accessTokenKey: /path/to/nrf-token.key
+
+The ``5g-control-plane`` chart does not mount extra files into the NRF pod, so the key file has
+to be added to the pod (for example, with a post-render patch that mounts a Secret).
+If ``accessTokenKey`` is not set, the SBI TLS key (``sbi.tls.key``) is used; with the chart
+defaults, that is the NRF's chart-issued TLS key (``/var/run/certs/tls.key``). If no key can be loaded,
+the NRF still starts and serves discovery and management, but access token requests fail with
+HTTP 500. A configured ``accessTokenKey`` that cannot be loaded aborts NRF startup. The ``kid``
+header of a token is the ``base64url`` SHA-256 of the PKIX-encoded public key.
+
+Run the Network Functions as a Non-Root User
+''''''''''''''''''''''''''''''''''''''''''''
+The control-plane network functions run as UID/GID 1000 (``podSecurityContext`` in the
+``5g-control-plane`` chart). Set ``5g-control-plane.podSecurityContext`` to other IDs to change the
+user, or to ``null`` to drop the pod security context and run them as the user set in each
+image (UID 1000 for the SD-Core images).
+
+Enable Core Dumps
+'''''''''''''''''
+With core dumps enabled, every control-plane pod gets a privileged init container, running as
+root, that sets the node's ``kernel.core_pattern`` to write cores to ``/tmp/coredump`` and gives
+the pod user that directory. The network functions themselves keep running as the non-root pod
+user. Cores land in ``5g-control-plane.config.coreDump.path`` on the node, which is created if missing.
+
+.. code-block:: yaml
+
+   5g-control-plane:
+     config:
+       coreDump:
+         enabled: true
+         path: /tmp/coredump
+
+.. note::
+   ``kernel.core_pattern`` is a node-wide setting: it applies to every process on the node, not
+   only to SD-Core.
 
 Enable Static UE IP-Address allocation
 ''''''''''''''''''''''''''''''''''''''
@@ -285,15 +394,17 @@ The config should mention details about DNN, UE's IMSI and preferred IP-Address 
 
 .. code-block:: yaml
 
-   smf:
-     cfgFiles:
-       smfcfg.conf:
-         configuration:
-           staticIpInfo:
-           - dnn: internet
-             imsiIpInfo:
-               supi-123456789012341: "172.250.237.10"
-               supi-123456789012342: "172.250.237.11"
+   5g-control-plane:
+     config:
+       smf:
+         cfgFiles:
+           smfcfg.yaml:
+             configuration:
+               staticIpInfo:
+               - dnn: internet
+                 imsiIpInfo:
+                   supi-123456789012341: "172.250.237.10"
+                   supi-123456789012342: "172.250.237.11"
 
 Enable Custom IMSI with real UE 5G deployment
 '''''''''''''''''''''''''''''''''''''''''''''

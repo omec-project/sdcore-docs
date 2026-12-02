@@ -66,7 +66,9 @@ Notes
 UPF Address Pool
 -----------------
 
-Below config is basic minimal config which has UE address pool configuration
+Below config is basic minimal config which has UE address pool configuration.
+When ``enable_ue_ip_alloc`` is set, the UPF allocates UE addresses from one pool per DNN,
+listed in ``ue_ip_pools``.
 
 .. code-block:: yaml
 
@@ -83,8 +85,50 @@ Below config is basic minimal config which has UE address pool configuration
              dnn: "internet" #keep it matching with Slice dnn
              hostname: "upf"
              #http_port: "8080"
-             enable_ue_ip_alloc: true # if true then it means UPF allocates address from below pool
-            ue_ip_pool: "172.250.0.0/16" # UE ip pool is used if enable_ue_ip_alloc is set to true
+             enable_ue_ip_alloc: true # if true then it means UPF allocates address from below pools
+             ue_ip_pools: # one pool per DNN, used if enable_ue_ip_alloc is set to true
+               - dnn: "internet"
+                 pool: "172.250.0.0/16"
+               - dnn: "ims"
+                 pool: "172.251.0.0/16"
+
+- The pool is selected by the Network Instance IE of the PDI that the SMF sends. Matching is
+  case-insensitive, and a trailing dot or an APN/DNN Operator Identifier suffix (for example
+  ``.mnc001.mcc001.gprs``, or ``.nid<NID>.mnc001.mcc001.gprs`` for an SNPN) is ignored.
+  A PDI without a Network Instance uses the pool only when a single pool is configured.
+- Pools must be IPv4 CIDRs of at least a ``/30``, must not overlap, and each DNN may appear only once.
+- A session whose Network Instance matches no pool is rejected, as is one whose PDRs would take
+  addresses from two pools. When a pool runs out of addresses, the UPF answers the session request
+  with PFCP cause 79 (*All dynamic addresses are occupied*).
+
+.. note::
+   The single ``ue_ip_pool`` string is deprecated. When it is set alone, it is used as the pool of
+   ``cpiface.dnn`` (or ``internet`` if unset) and of every other Network Instance, and the UPF logs
+   a warning. Setting both ``ue_ip_pool`` and ``ue_ip_pools`` is a configuration error.
+
+Usage Reporting (URR)
+---------------------
+
+The UPF can measure the usage of the Usage Reporting Rules (URRs) that the SMF provisions and send
+usage reports (TS 29.244 clause 5.2.2) in PFCP Session Report Requests. It is off by default; when it
+is off, URRs are ignored. Usage reporting needs per-flow measurement (``measure_flow``).
+
+.. code-block:: yaml
+
+   config:
+     upf:
+       cfgFiles:
+         upf.jsonc:
+           measure_flow: true
+           enable_usage_reporting: true
+           # urr_poll_interval: "5s" # how often URR usage is read from the datapath (at least "1s")
+
+- Supported reporting triggers are periodic, volume threshold and time threshold. A session message
+  with a URR that asks for anything else (another trigger, a quota, event measurement, and so on) is
+  refused with cause *Rule creation/modification Failure*; a usage report query is refused with
+  *Service not supported*.
+- When a session is deleted, or a URR is removed by a session modification, the UPF sends the final
+  usage of each URR in the response with the ``TERMR`` trigger.
 
 
 Slice rate Configuration

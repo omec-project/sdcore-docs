@@ -11,6 +11,7 @@ Auth
 Autoscaling
 Backend
 Balancer
+Bitnami
 De
 Demux
 Deregister
@@ -18,6 +19,7 @@ Deregistration
 Dockerfile
 Downlink
 FQDN
+GBR
 GC
 Gerrit
 Gi
@@ -50,6 +52,7 @@ Nonstandalone
 Npcf
 Nsmf
 Nudm
+OAuth
 ONF
 PCF
 PCRF
@@ -59,6 +62,7 @@ Radisys
 Reachability
 Resynchronization
 RoC
+Roadmap
 Rscript
 SD-Core
 SMF
@@ -66,6 +70,7 @@ SPGW
 Sercomm
 SoR
 Speedtest
+Strimzi
 Subnet
 SupportedTAs
 Sxab
@@ -155,6 +160,7 @@ hyperscaler
 iUPF
 imsi
 imsis
+init
 instantiation
 intel
 iommu
@@ -170,6 +176,7 @@ kubernetes
 kustomization
 latencies
 linters
+loopback
 macroENB
 mbr
 mcc
@@ -230,6 +237,7 @@ repo
 repos
 retransmission
 retransmissions
+retransmitted
 roc
 runtime
 scalability
