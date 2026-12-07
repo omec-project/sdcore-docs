@@ -11,6 +11,10 @@ updates:
       day: "tuesday"
       time: "21:00"
       timezone: "America/Los_Angeles"
+    cooldown:
+      default-days: 7
+      exclude:
+        - "omec-project/.github/*"
     groups:
       actions-deps:
         patterns:
@@ -22,3 +26,18 @@ updates:
       day: "thursday"
       time: "21:00"
       timezone: "America/Los_Angeles"
+    cooldown:
+      default-days: 7
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "21:00"
+      timezone: "America/Los_Angeles"
+    cooldown:
+      default-days: 7
+    groups:
+      pre-commit-hooks:
+        patterns:
+          - "*"
