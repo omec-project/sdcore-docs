@@ -14,5 +14,5 @@ OnRamp provides support through the **Physical eNBs blueprint**, which supports
 4G-based versions of both SD-Core and AMP.
 
 For detailed information about deploying 4G with physical eNBs, see the
-`Physical eNBs Blueprint <https://docs.aetherproject.org/onramp/blueprints.html#physical-enbs>`_
+`Physical eNBs Blueprint <https://docs.aetherproject.org/onramp/enb.html>`_
 in the Aether OnRamp documentation.
