@@ -16,7 +16,7 @@ jobs:
       contents: write
       actions: read
       id-token: write
-    uses: omec-project/.github/.github/workflows/validate.yml@b019bc531fb4ba8fae85545301000b5967f2acd5 # v0.1.6
+    uses: omec-project/.github/.github/workflows/validate.yml@a238bc652e6e74c3a71da1758e2a46c65cb8a6e6 # v0.1.7
     with:
       branch_name: ${{ github.ref }}
   doc8:
@@ -26,7 +26,7 @@ jobs:
       security-events: write
       id-token: write
       attestations: write
-    uses: omec-project/.github/.github/workflows/make-target-reuse.yml@b019bc531fb4ba8fae85545301000b5967f2acd5 # v0.1.6
+    uses: omec-project/.github/.github/workflows/make-target-reuse.yml@a238bc652e6e74c3a71da1758e2a46c65cb8a6e6 # v0.1.7
     with:
       branch_name: ${{ github.ref }}
       target: doc8
@@ -36,7 +36,7 @@ jobs:
       checks: write
       id-token: write
       attestations: write
-    uses: omec-project/.github/.github/workflows/make-target-reuse.yml@b019bc531fb4ba8fae85545301000b5967f2acd5 # v0.1.6
+    uses: omec-project/.github/.github/workflows/make-target-reuse.yml@a238bc652e6e74c3a71da1758e2a46c65cb8a6e6 # v0.1.7
     with:
       branch_name: ${{ github.ref }}
       target: spelling
@@ -46,7 +46,7 @@ jobs:
       checks: write
       id-token: write
       attestations: write
-    uses: omec-project/.github/.github/workflows/make-target-reuse.yml@b019bc531fb4ba8fae85545301000b5967f2acd5 # v0.1.6
+    uses: omec-project/.github/.github/workflows/make-target-reuse.yml@a238bc652e6e74c3a71da1758e2a46c65cb8a6e6 # v0.1.7
     with:
       branch_name: ${{ github.ref }}
       target: linkcheck
@@ -55,7 +55,7 @@ jobs:
       contents: read
       id-token: write
       attestations: write
-    uses: omec-project/.github/.github/workflows/license-check.yml@b019bc531fb4ba8fae85545301000b5967f2acd5 # v0.1.6
+    uses: omec-project/.github/.github/workflows/license-check.yml@a238bc652e6e74c3a71da1758e2a46c65cb8a6e6 # v0.1.7
     with:
       branch_name: ${{ github.ref }}
   fossa-scan:
@@ -64,7 +64,7 @@ jobs:
       security-events: write
       id-token: write
       attestations: write
-    uses: omec-project/.github/.github/workflows/fossa-scan.yml@b019bc531fb4ba8fae85545301000b5967f2acd5 # v0.1.6
+    uses: omec-project/.github/.github/workflows/fossa-scan.yml@a238bc652e6e74c3a71da1758e2a46c65cb8a6e6 # v0.1.7
     with:
       branch_name: ${{ github.ref }}
   analysis:
@@ -89,6 +89,6 @@ jobs:
       security-events: write
       statuses: read
       vulnerability-alerts: read
-    uses: omec-project/.github/.github/workflows/scorecard-analysis.yml@b019bc531fb4ba8fae85545301000b5967f2acd5 # v0.1.6
+    uses: omec-project/.github/.github/workflows/scorecard-analysis.yml@a238bc652e6e74c3a71da1758e2a46c65cb8a6e6 # v0.1.7
     with:
       branch_name: ${{ github.ref }}
