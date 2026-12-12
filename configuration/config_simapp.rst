@@ -21,9 +21,8 @@ The following YAML configuration shows the initial setup for Simapp:
        cfgFiles:
          simapp.yaml:
            configuration:
-             provision-network-slice: true
              sub-provision-endpt:
-               addr: config4g
+               addr: webui
                port: 5000
              subscribers:
              - ueId-start: "208014567891201"
@@ -42,21 +41,21 @@ The following YAML configuration shows the initial setup for Simapp:
                  - "208014567891204"
                  - "208014567891205"
                ip-domain-name: "pool1"
-               ip-domain-expanded:
-                 dnn: internet
-                 dns-primary: "8.8.8.8"
-                 mtu: 1460
-                 ue-ip-pool: "172.250.0.0/16"
-                 ue-dnn-qos:
-                   dnn-mbr-downlink: 20000000
-                   dnn-mbr-uplink: 4000000
-                   bitrate-unit: bps
-                   traffic-class:  #default bearer QCI/ARP
-                     name: "platinum"
-                     qci: 9
-                     arp: 1
-                     pdb: 300
-                     pelr: 6
+               ip-domains:
+                 - dnn: internet
+                   dns-primary: "8.8.8.8"
+                   mtu: 1460
+                   ue-ip-pool: "172.250.0.0/16"
+                   ue-dnn-qos:
+                     dnn-mbr-downlink: 20000000
+                     dnn-mbr-uplink: 4000000
+                     bitrate-unit: bps
+                     traffic-class:  #default bearer QCI/ARP
+                       name: "platinum"
+                       qci: 9
+                       arp: 1
+                       pdb: 300
+                       pelr: 6
                site-info: "aiab"
              network-slices:
              - name: "default"
@@ -80,6 +79,36 @@ The following YAML configuration shows the initial setup for Simapp:
 .. note::
     Simapp takes initial configuration through helm chart. Above yaml files is initial config.
     Operator can add multiple devices, device groups & slices in the initial config.
+
+``sub-provision-endpt`` is the WebUI's REST endpoint: in the SD-Core Helm charts its Service is
+``webui`` on port 5000. Simapp provisions every device group and network slice in its
+configuration. A device group's ``ip-domains`` is a list, with one entry per DNN.
+
+Other Simapp Options
+"""""""""""""""""""""
+
+- ``imsi-start`` and ``imsi-end`` in a device group give its IMSIs as a range instead of an
+  ``imsis`` list; both must be set.
+- ``msisdns`` in a device group lists the subscribers' MSISDNs: the n-th entry belongs to the n-th
+  IMSI. ``msisdn-start`` and ``msisdn-end`` give them as a range instead (for example,
+  ``msisdn-9000000001`` to ``msisdn-9000000010``); the two values must have the same prefix and
+  number of digits.
+- ``max-workers`` under ``configuration`` sets how many requests Simapp sends to the WebUI in
+  parallel (default 50).
+- ``app-gbr-uplink`` and ``app-gbr-downlink`` in an application filtering rule set its guaranteed
+  bit rates, in the rule's ``bitrate-unit``. The WebUI checks them as it does for the REST API (see
+  :doc:`config_rest`).
+- ``charging-data`` in an application filtering rule sets the charging data of its PCC rule, with the
+  same fields as the REST API: ``rating-group``, ``service-id``, ``online``, ``offline`` and
+  ``metering-method``. For example:
+
+  .. code-block:: yaml
+
+     charging-data:
+       rating-group: 10
+       service-id: 2
+       online: true
+       metering-method: VOLUME
 
 Configuration Modification through Simapp Interface
 ----------------------------------------------------
@@ -108,9 +137,8 @@ The changes will be automatically applied within 60 seconds. In the example belo
        cfgFiles:
          simapp.yaml:
            configuration:
-             provision-network-slice: true
              sub-provision-endpt:
-               addr: config4g
+               addr: webui
                port: 5000
              subscribers:
              - ueId-start: "208014567891201"
@@ -134,21 +162,21 @@ The changes will be automatically applied within 60 seconds. In the example belo
                  - "208014567891209"
                  - "208014567891210"
                ip-domain-name: "pool1"
-               ip-domain-expanded:
-                 dnn: internet
-                 dns-primary: "8.8.8.8"
-                 mtu: 1460
-                 ue-ip-pool: "172.250.0.0/16"
-                 ue-dnn-qos:
-                   dnn-mbr-downlink: 20000000
-                   dnn-mbr-uplink: 4000000
-                   bitrate-unit: bps
-                   traffic-class:  #default bearer QCI/ARP
-                     name: "platinum"
-                     qci: 9
-                     arp: 1
-                     pdb: 300
-                     pelr: 6
+               ip-domains:
+                 - dnn: internet
+                   dns-primary: "8.8.8.8"
+                   mtu: 1460
+                   ue-ip-pool: "172.250.0.0/16"
+                   ue-dnn-qos:
+                     dnn-mbr-downlink: 20000000
+                     dnn-mbr-uplink: 4000000
+                     bitrate-unit: bps
+                     traffic-class:  #default bearer QCI/ARP
+                       name: "platinum"
+                       qci: 9
+                       arp: 1
+                       pdb: 300
+                       pelr: 6
                site-info: "aiab"
              network-slices:
              - name: "default"
@@ -198,9 +226,8 @@ from the 5G core.
        cfgFiles:
          simapp.yaml:
            configuration:
-             provision-network-slice: true
              sub-provision-endpt:
-               addr: config4g
+               addr: webui
                port: 5000
              subscribers:
              - ueId-start: "208014567891201"
@@ -222,21 +249,21 @@ from the 5G core.
                  - "208014567891207"
                  - "208014567891208"
                ip-domain-name: "pool1"
-               ip-domain-expanded:
-                 dnn: internet
-                 dns-primary: "8.8.8.8"
-                 mtu: 1460
-                 ue-ip-pool: "172.250.0.0/16"
-                 ue-dnn-qos:
-                   dnn-mbr-downlink: 20000000
-                   dnn-mbr-uplink: 4000000
-                   bitrate-unit: bps
-                   traffic-class:  #default bearer QCI/ARP
-                     name: "platinum"
-                     qci: 9
-                     arp: 1
-                     pdb: 300
-                     pelr: 6
+               ip-domains:
+                 - dnn: internet
+                   dns-primary: "8.8.8.8"
+                   mtu: 1460
+                   ue-ip-pool: "172.250.0.0/16"
+                   ue-dnn-qos:
+                     dnn-mbr-downlink: 20000000
+                     dnn-mbr-uplink: 4000000
+                     bitrate-unit: bps
+                     traffic-class:  #default bearer QCI/ARP
+                       name: "platinum"
+                       qci: 9
+                       arp: 1
+                       pdb: 300
+                       pelr: 6
                site-info: "aiab"
              network-slices:
              - name: "default"
@@ -275,9 +302,8 @@ If you have multiple ranges with different key & opc values then adding multiple
        cfgFiles:
          simapp.yaml:
            configuration:
-             provision-network-slice: true
              sub-provision-endpt:
-               addr: config4g
+               addr: webui
                port: 5000
              subscribers:
              - ueId-start: "208014567891201"
@@ -308,21 +334,21 @@ If you have multiple ranges with different key & opc values then adding multiple
                  - "208014567891219"
                  - "208014567891220"
                ip-domain-name: "pool1"
-               ip-domain-expanded:
-                 dnn: internet
-                 dns-primary: "8.8.8.8"
-                 mtu: 1460
-                 ue-ip-pool: "172.250.0.0/16"
-                 ue-dnn-qos:
-                   dnn-mbr-downlink: 20000000
-                   dnn-mbr-uplink: 4000000
-                   bitrate-unit: bps
-                   traffic-class:  #default bearer QCI/ARP
-                     name: "platinum"
-                     qci: 9
-                     arp: 1
-                     pdb: 300
-                     pelr: 6
+               ip-domains:
+                 - dnn: internet
+                   dns-primary: "8.8.8.8"
+                   mtu: 1460
+                   ue-ip-pool: "172.250.0.0/16"
+                   ue-dnn-qos:
+                     dnn-mbr-downlink: 20000000
+                     dnn-mbr-uplink: 4000000
+                     bitrate-unit: bps
+                     traffic-class:  #default bearer QCI/ARP
+                       name: "platinum"
+                       qci: 9
+                       arp: 1
+                       pdb: 300
+                       pelr: 6
                site-info: "aiab"
              network-slices:
              - name: "default"

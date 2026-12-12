@@ -7,6 +7,12 @@
 Test frameworks and coverage
 ============================
 
+.. note::
+   The NG40 and Robot Framework tests and the Jenkins nightly jobs described below are the
+   legacy test setup from the ONF-hosted Aether CI. They are kept for reference and are not
+   known to run today. For the tests that run now, see `Pre-Merge Tests`_ and
+   `Nightly CNTi Tests`_.
+
 Test Framework
 --------------
 
@@ -149,7 +155,7 @@ The following integration tests are implemented at the moment:
     -deregistration, UDM Restart, registration-deregistration)
 15. ``Subscriber Register-Deregister UDR Restart Subscriber Register-Deregister`` (registration
     -deregistration, UDR Restart, registration-deregistration)
-16. ``Measure Downtime for SMF Restart`` (Verifies if AMF restarts within acceptable time limit)
+16. ``Measure Downtime for AMF Restart`` (Verifies if AMF restarts within acceptable time limit)
 17. ``Measure Downtime for SMF Restart`` (Verifies if SMF restarts within acceptable time limit)
 18. ``Measure Downtime for AUSF Restart`` (Verifies if AUSF restarts within acceptable time limit)
 19. ``Measure Downtime for NRF Restart`` (Verifies if NRF restarts within acceptable time limit)
@@ -171,7 +177,7 @@ Nightly Tests
 """""""""""""
 
 SD-Core nightly tests are a set of jobs managed by Aether Jenkins.
-All four test suites we mentioned above are scheduled to run nightly.
+All the test suites mentioned above are scheduled to run nightly.
 
 * ``functionality job (func)`` - runs NG40 test cases included in the
   functionality and integration test suites and verifies all tests pass.
@@ -202,36 +208,34 @@ with the functional tests. The top-level pipeline
 Pre-Merge Tests
 ---------------
 
-SD-Core pre-merge verification covers the following 4G/5G Core Github repos:
+Pre-merge verification runs as GitHub Actions workflows (``.github/workflows/main.yml``) on every
+pull request to ``main``. It covers the 5G network function repos (``af``, ``amf``, ``ausf``,
+``nrf``, ``nssf``, ``pcf``, ``smf``, ``udm``, ``udr``), ``webconsole``, ``simapp``, ``upf``,
+``gnbsim`` and ``sdcore-helm-charts``, as well as the shared libraries (such as ``nas``,
+``ngap``, ``openapi`` and ``util``).
 
-* ``c3po``
-* ``Nucleus``
-* ``upf-epc``
-* ``spgw``
+In a network function repo, the workflow runs these jobs:
 
-and 5G Core GitHub repos:
+* ``build`` and ``docker-build``: build the binary and the container image
+* ``static-analysis`` and ``lint``: Go static analysis and linters
+* ``hadolint``: Dockerfile lint
+* ``license-check`` and ``fossa-scan``: REUSE license compliance and FOSSA scan
+* ``unit-tests``: Go unit tests
+* ``analysis``: OpenSSF Scorecard
+* ``e2e-tests``: an end-to-end test of the change, run by the reusable ``e2e-test.yml``
+  workflow from the ``omec-project/.github`` repo
 
-* ``af``
-* ``amf``
-* ``smf``
-* ``ausf``
-* ``nssf``
-* ``nrf``
-* ``pcf``
-* ``udm``
-* ``udr``
-* ``webconsole``
+The ``upf`` repo adds BESS source, PFCP agent and BESS integration tests, and
+``sdcore-helm-charts`` lints the charts (``lint-charts``) before its end-to-end test.
 
-SD-Core CI verifies the following:
+To run the checks again, push a new commit to the pull request or re-run the failed jobs
+from the pull request's Checks tab.
 
-1. ONF CLA verification
-2. License verification (FOSSA/Reuse)
-3. NG40 tests
+The 4G repos (``c3po``, ``Nucleus`` and ``spgw``) are not covered: 4G is deprecated.
 
-These jobs are automatically triggered by submitted or updated pull-request to the repos
-above. Re-trigger the checks by commenting one of the following phrases in the active pull-request:
+Nightly CNTi Tests
+------------------
 
-* ``retest this please`` - re-tests all checks
-* ``test container`` - re-tests pre-merge jobs
-* ``test license`` - re-tests license verification
-* ``test fossa`` - re-tests FOSSA verification
+Every night, the ``cnti.yml`` workflow in ``sdcore-helm-charts`` installs the SD-Core control
+plane on a kind cluster, runs the essential tests of the CNTi (Cloud Native Telecom
+Initiative) Test Suite against it, and publishes the result as a badge in the repo's README.

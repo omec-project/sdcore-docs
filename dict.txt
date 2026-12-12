@@ -12,6 +12,7 @@ Autoscaling
 Backend
 Balancer
 Bitnami
+CNTi
 De
 Demux
 Deregister
@@ -21,6 +22,8 @@ Downlink
 FQDN
 GBR
 GC
+GPSI
+Gbps
 Gerrit
 Gi
 Github
@@ -30,11 +33,15 @@ HSS
 Haswell
 Homebrew
 IDmap
+IKEv2
+IPsec
 IPv
 Keepalive
 Kubernetes
 LTE
 MME
+MSISDN
+MSISDNs
 Makefile
 Mbps
 Minikube
@@ -43,6 +50,7 @@ Mux
 NGAPId
 NRF
 NSSF
+NWu
 Namf
 Nausf
 Nighly
@@ -52,8 +60,10 @@ Nonstandalone
 Npcf
 Nsmf
 Nudm
+Nudr
 OAuth
 ONF
+OpenSSF
 PCF
 PCRF
 PFCP
@@ -97,6 +107,7 @@ autoscaling
 behaviour
 bess
 bitrate
+bps
 cd
 cni
 conf
@@ -163,6 +174,7 @@ imsis
 init
 instantiation
 intel
+interworking
 iommu
 iot
 ip
@@ -272,6 +284,7 @@ uerouting
 uetriggservicereq
 ul
 unsuffixed
+untrusted
 upf
 upfadapter
 uplink

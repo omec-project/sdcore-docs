@@ -18,19 +18,19 @@ hosted on Docker Hub and GitHub Registry.
 Hardware Resource Requirements
 ------------------------------
 
-.. list-table:: CPU & Memory Requirements for 5G components
+.. list-table:: CPU & Memory Requests for 5G components (chart defaults)
   :widths: 5 5 5
   :header-rows: 1
 
   * - SD-Core Component
-    - Required CPU
-    - Required Memory in Gi
+    - Requested CPU
+    - Requested Memory
   * - AMF
     - 2 CPU Cores
-    - 4Gi
+    - 1Gi
   * - SMF
     - 2 CPU Cores
-    - 4Gi
+    - 1Gi
   * - NRF
     - 2 CPU Cores
     - 1Gi
@@ -38,13 +38,13 @@ Hardware Resource Requirements
     - 2 CPU Cores
     - 1Gi
   * - AUSF
-    - 1 CPU Cores
+    - 2 CPU Cores
     - 1Gi
   * - PCF
-    - 1 CPU Cores
+    - 2 CPU Cores
     - 1Gi
   * - AF
-    - 1 CPU Cores
+    - 1 CPU Core
     - 1Gi
   * - UDR
     - 2 CPU Cores
@@ -52,21 +52,32 @@ Hardware Resource Requirements
   * - UDM
     - 2 CPU Cores
     - 1Gi
-  * - Config5G(webconsole)
-    - 1 CPU Cores
+  * - WebUI (webconsole)
+    - 1 CPU Core
     - 1Gi
   * - SimApp
-    - 1 CPU Cores
+    - 1 CPU Core
     - 1Gi
-  * - MongoDB
-    - 2 CPU Cores
-    - 4Gi
   * - UPF-Adapter
-    - 1 CPU Cores
+    - 1 CPU Core
     - 1Gi
-  * - SCTP Load Balancer
-    - 1 CPU Cores
+  * - SCTP Load Balancer (optional, off by default)
+    - 2 CPU Cores
     - 1Gi
+  * - MetricFunc (optional, off by default)
+    - 1 CPU Core
+    - 1Gi
+  * - MongoDB (per pod; 2 data members and 1 arbiter by default)
+    - 2 CPU Cores (``mongod``, limit 4) + 0.1 (agent)
+    - 1Gi (``mongod``, limit 2Gi) + 256Mi (agent)
+  * - UPF (``bess-upf``, per UPF pod)
+    - 2 CPU Cores (``bessd``) + about 0.9 for the other containers
+    - 2Gi (``bessd``) + about 450Mi for the other containers, plus 2 x 1Gi hugepages when enabled
+
+The charts apply these requests, with equal limits unless noted, by default
+(``resources.enabled: true`` in ``5g-control-plane``, ``omec-sub-provision`` and ``bess-upf``). On a
+machine too small for them, such as a test installation, set ``resources.enabled: false`` in those
+charts or lower the requests.
 
 .. note::
    SD-Core deployment is tested on Intel/AMD hardware. There is WIP to run SD-Core
@@ -80,7 +91,6 @@ Development Environments
 
 For setting up a 5G development environment, please refer to
 `Aether OnRamp <https://docs.aetherproject.org/onramp/overview.html>`_.
-The legacy :ref:`aiab-guide` is preserved for historical reference.
 
 Production Environments - 5G
 """"""""""""""""""""""""""""
@@ -114,8 +124,11 @@ prerequisites that must be installed, watching the SD-Core namespace, before the
 - Every MongoDB member gets a persistent volume, so the cluster needs a default StorageClass.
 - To use an external MongoDB instead, set ``5g-control-plane.mongodb.enabled: false`` and point
   ``5g-control-plane.config.mongodb.url`` and ``authUrl`` at it.
-- Kafka is disabled by default. The default Kafka version requires Strimzi 1.3.0 or later; with an
-  older operator, set ``5g-control-plane.kafka.version`` to a version it supports.
+- MongoDB runs as a replica set of two data members and an arbiter by default
+  (``5g-control-plane.mongodb.members`` and ``arbiters``), so it keeps a primary while a member moves.
+- Kafka is disabled by default. The chart declares its ``Kafka`` and ``KafkaNodePool`` resources with
+  the ``kafka.strimzi.io/v1`` API, and the default Kafka version (4.3.2) requires Strimzi 1.3.1 or later;
+  with an older operator, set ``5g-control-plane.kafka.version`` to a version it supports.
 
 Step 1: Clone SD-Core 5G Helm Chart
 ''''''''''''''''''''''''''''''''''''
@@ -159,42 +172,42 @@ Check the Helm release status:
 .. code-block:: bash
 
     helm -n sdcore-5g ls
-    xxxx@node:~$ helm -n sdcore-5g ls
-    NAME     	NAMESPACE	REVISION	UPDATED                                	STATUS  	CHART         	APP VERSION
-    sdcore-5g	sdcore-5g	1       	2022-03-05 16:25:32.338495035 -0700 MST	deployed	sd-core-0.10.9
-    xxxx@node:~$
+    kubectl get pods -n sdcore-5g
 
-    xxxx@node:~$ kubectl get pods -n aether-5gc
-    NAME                                           READY   STATUS    RESTARTS   AGE
-    af-794f6bc999-8z9td                            1/1     Running   0          84m
-    amf-5d84ccb587-x8b2r                           1/1     Running   0          84m
-    ausf-57c665bd98-r9t9x                          1/1     Running   0          84m
-    kafka-dual-0                                   1/1     Running   0          84m
-    kafka-entity-operator-76764c7dfc-mptj8         2/2     Running   0          83m
-    metricfunc-6bdb886f6d-jmn8s                    1/1     Running   0          84m
-    mongodb-0                                      2/2     Running   0          84m
-    mongodb-1                                      2/2     Running   0          83m
-    mongodb-arb-0                                  2/2     Running   0          84m
-    mongodb-kubernetes-operator-7989c65684-bvlxw   1/1     Running   0          84m
-    nrf-5b76f8cbdc-fb8ws                           1/1     Running   0          84m
-    nssf-749598c758-lwkzm                          1/1     Running   0          84m
-    pcf-6c77f966d5-j86p9                           1/1     Running   0          84m
-    simapp-6549f79d79-rh6dq                        1/1     Running   0          84m
-    smf-5f7bcc456b-95567                           1/1     Running   0          84m
-    strimzi-cluster-operator-7c667c9ccb-7xtcn      1/1     Running   0          84m
-    udm-5bc879dc6c-4dqhf                           1/1     Running   0          84m
-    udr-59f87695b4-sbs4s                           1/1     Running   0          84m
-    upf-0                                          5/5     Running   0          84m
-    webui-76c549747b-6xv2r                         1/1     Running   0          84m
-    xxxx@node:~$
+Example output of ``kubectl get pods`` with the default values (the MongoDB operator installed in
+Step 0 runs in the same namespace; pod name suffixes and ages will differ):
+
+.. code-block:: text
+
+    NAME                                READY   STATUS    RESTARTS   AGE
+    af-794f6bc999-8z9td                 1/1     Running   0          10m
+    amf-5d84ccb587-x8b2r                1/1     Running   0          10m
+    ausf-57c665bd98-r9t9x               1/1     Running   0          10m
+    mongodb-0                           2/2     Running   0          10m
+    mongodb-1                           2/2     Running   0          9m
+    mongodb-arb-0                       2/2     Running   0          10m
+    mongodb-kubernetes-operator-...     1/1     Running   0          12m
+    nrf-5b76f8cbdc-fb8ws                1/1     Running   0          10m
+    nssf-749598c758-lwkzm               1/1     Running   0          10m
+    pcf-6c77f966d5-j86p9                1/1     Running   0          10m
+    simapp-6549f79d79-rh6dq             1/1     Running   0          10m
+    smf-5f7bcc456b-95567                1/1     Running   0          10m
+    udm-5bc879dc6c-4dqhf                1/1     Running   0          10m
+    udr-59f87695b4-sbs4s                1/1     Running   0          10m
+    upf-0                               5/5     Running   0          10m
+    upf-adapter-7d9f8b6c5-k2x7p         1/1     Running   0          10m
+    webui-76c549747b-6xv2r              1/1     Running   0          10m
+
+With ``kafka.enabled``, ``config.metricfunc.deploy`` or ``config.sctplb.deploy`` set, the Kafka, MetricFunc
+and SCTP load balancer pods appear as well.
 
 **Application Function (AF)**
 
 The ``5g-control-plane`` chart deploys the AF by default (``config.af.deploy: true``). The AF registers at
 the NRF, discovers the PCF through it (set ``pcfUri`` in ``config.af.cfgFiles`` to skip discovery) and
-exposes a northbound HTTP API on port ``7782`` (Service ``af``) for the IMS P-CSCF. Set
-``config.af.deploy: false`` if no IMS is used. The northbound API is unauthenticated unless
-``northbound.authTokenFile`` is set in ``afcfg.yaml``, so restrict access to it to the IMS network.
+exposes a northbound HTTP API on port ``7782`` (Service ``af``, set by ``config.af.northbound.port``) for
+the IMS P-CSCF. Set ``config.af.deploy: false`` if no IMS is used. The northbound API is unauthenticated
+unless ``northbound.authTokenFile`` is set in ``afcfg.yaml``, so restrict access to it to the IMS network.
 
 **Uninstall SD-Core**
 
@@ -221,9 +234,8 @@ It is important to understand usage of following flags
   other instance which being fault recovered.
 
 - **UPF-Adapter** :
-  Enable this flag to introduce UPF-Adapter between multiple SMF instances
-  and UPF. This required for the case where UPF does not support multiple
-  SMF association with same pfcp node-id.
+  Deployed by default between the SMF instances and the UPF. It is required when the UPF does not
+  support multiple SMF associations with the same PFCP node ID; disable it if it is not needed.
 
 - **NRF Keep-Alive** :
   Enable this flag for NRF to maintain multiple NF profiles and trigger periodic
@@ -247,6 +259,12 @@ It is important to understand usage of following flags
 - **Custom IMSI support** :
   Employ this config to have custom IMSI(starts with leading zeroes) for development environment with real UE.
 
+- **AMF N2 source addresses** :
+  Keep each gNB's own address on N2 instead of the node address (``externalTrafficPolicy``).
+
+- **AMF health check** :
+  Restart an AMF that has lost all its NGAP associations (``healthz``).
+
 Enable AMF Sctp Load Balancer
 '''''''''''''''''''''''''''''
 Edit sd-core-5g-values.yaml as following
@@ -257,6 +275,46 @@ Edit sd-core-5g-values.yaml as following
      config:
        sctplb:
          deploy: true
+
+Keep gNB Addresses on N2 (AMF ``externalTrafficPolicy``)
+'''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+With the default (``Cluster``) traffic policy, ``kube-proxy`` masquerades every SCTP association that
+arrives on the AMF's ``externalIp``, so the AMF's logs, its ``gnb_session_profile`` metric and its
+traces show every gNB as one node address. Set the policy to ``Local`` to keep each gNB's address:
+
+.. code-block:: yaml
+
+   5g-control-plane:
+     config:
+       amf:
+         ngapp:
+           externalIp: <IP-address-for-N2-interface>
+           externalTrafficPolicy: Local
+
+- ``Local`` delivers traffic only to AMF pods on the node that owns ``externalIp``, so the AMF must run
+  on that node (for example, with ``nodeSelectors``).
+- On a ``ClusterIP`` Service the field needs Kubernetes 1.29 or later; older API servers reject it.
+
+Enable the AMF Health Check
+'''''''''''''''''''''''''''
+``config.amf.healthz.enabled: true`` points the AMF's liveness probe at its ``/healthz`` endpoint instead
+of its SBI port (it needs AMF rel-3.3.2 or later). The AMF is then restarted when it has held an NGAP
+association and holds none, a state a TCP probe cannot see.
+
+.. code-block:: yaml
+
+   5g-control-plane:
+     config:
+       amf:
+         healthz:
+           enabled: true
+
+- An AMF that has never held an association reports healthy, so a fresh deployment whose gNBs have not
+  connected yet is not restarted.
+- When every gNB goes away (a planned RAN restart or a transport outage), the AMF is restarted too, about
+  30 seconds later with the default probe settings, and state it holds only in memory is lost.
+- It has no effect with ``config.sctplb.deploy: true``, because the gNBs then associate with the SCTP
+  load balancer and the AMF holds no association of its own.
 
 Enable AMF DB Store
 '''''''''''''''''''
@@ -286,16 +344,17 @@ Edit sd-core-5g-values.yaml as following
              configuration:
                enableDBStore: true
 
-Enable UPF-Adapter
-''''''''''''''''''
-Edit sd-core-5g-values.yaml as following
+UPF-Adapter
+'''''''''''
+The UPF-Adapter is deployed by default (``config.upfadapter.deploy: true``). To run without it, edit
+sd-core-5g-values.yaml as following
 
 .. code-block:: yaml
 
    5g-control-plane:
      config:
        upfadapter:
-         deploy: true
+         deploy: false
 
 Enable NRF Keep-Alive
 ''''''''''''''''''''''
@@ -406,59 +465,57 @@ The config should mention details about DNN, UE's IMSI and preferred IP-Address 
                    supi-123456789012341: "172.250.237.10"
                    supi-123456789012342: "172.250.237.11"
 
+Other Chart Options
+'''''''''''''''''''
+The ``5g-control-plane`` chart has more settings, described in the comments of its ``values.yaml``:
+
+- ``probes.startup``, ``probes.liveness`` and ``probes.readiness``: the TCP probes of the network
+  functions (on by default); every field besides ``enabled`` is passed to the probe as it is.
+- ``config.certs``: the chart-managed certificates for SBI TLS: ``clusterDomain``, ``leafValidityDays``
+  and ``sharedCA.existingPrivateSecret`` to reuse an existing CA instead of a chart-managed one.
+- ``mongodb.version``, ``mongodb.user``, ``mongodb.members`` and ``mongodb.arbiters``: the MongoDB
+  version, the user the network functions connect as, and the replica set size.
+- ``nodeSelectors``: pin the control plane to labeled nodes (off by default).
+
 Enable Custom IMSI with real UE 5G deployment
 '''''''''''''''''''''''''''''''''''''''''''''
 
-Following configuration is required to have custom test IMSI with real UE 5G deployment.
+To use test SIMs with another PLMN, for example MCC/MNC 001/22 instead of the default 208/93,
+override the subscribers, the device group IMSIs and the slice PLMN that simapp provisions. They are
+in the ``omec-sub-provision`` chart values, under
+``config.simapp.cfgFiles."simapp.yaml".configuration``.
 
-Existing MCC/MNC = 208/93
-New MCC/MNC = 001/22
+.. code-block:: yaml
 
-Patch following files
+   omec-sub-provision:
+     config:
+       simapp:
+         cfgFiles:
+           simapp.yaml:
+             configuration:
+               subscribers:
+               - ueId-start: "001220100007487"
+                 ueId-end: "001220100007500"
+                 plmnId: "00122"
+                 opc: "981d464c7c52eb6e5036234984ad0bcf"
+                 op: ""
+                 key: "5122250214c33e723a5dd523fc145fc0"
+                 sequenceNumber: "16f3b3f70fc2"
+               device-groups:
+               - name: "gnbsim-user-group1"
+                 imsis:
+                   - "001220100007487"
+                 # ... ip-domains and the other device group fields, as in the chart's values.yaml
+               network-slices:
+               - name: "slice1"
+                 # ... slice-id, site-device-group and application-filtering-rules as in values.yaml
+                 site-info:
+                   plmn:
+                     mcc: "001"
+                     mnc: "22"
+                   # ... gNodeBs, site-name and upf as in values.yaml
 
-* Mandatory
-
-Patch aether-in-a-box/sd-core-5g-values.yaml as following
-
-.. code-block:: diff
-
-   # below block configures the subscribers and their security details.
-    # you can have any number of subscriber ranges
-    subscribers:
-   -       - ueId-start: "208930100007487"
-   -        ueId-end: "208930100007500"
-   -        plmnId: "20893"
-   +       - ueId-start: "001220100007487"
-   +        ueId-end: "001220100007500"
-   +        plmnId: "00122"
-     opc: "981d464c7c52eb6e5036234984ad0bcf"
-     op: ""
-     key: "5122250214c33e723a5dd523fc145fc0"
-     sequenceNumber: "16f3b3f70fc2"
-   -       - ueId-start: "208930100007501"
-   -        ueId-end: "208930100007599"
-   -        plmnId: "20893"
-   +       - ueId-start: "001220100007501"
-   +        ueId-end: "001220100007599"
-   +        plmnId: "00122"
-            opc: "981d464c7c52eb6e5036234984ad0bcf"
-            op: ""
-            key: "5122250214c33e723a5dd523fc145fc0"
-
-* only if ROC is employed
-
-Patch aether-in-a-box/roc-5g-models.json as following
-
-.. code-block:: diff
-
-   "imsi-definition": {
-   -           "mcc": "208",
-   -           "mnc": "93",
-   +           "mcc": "001",
-   +           "mnc": "22",
-   {
-     "sim-id": "aiab-sim-1",
-     "display-name": "UE 1 Sim",
-   -             "imsi": "208930100007487"
-   +             "imsi": "001220100007487"
-   },
+- Helm replaces lists as a whole, so copy the complete ``subscribers``, ``device-groups`` and
+  ``network-slices`` entries from the chart's ``values.yaml`` and change only the IMSIs and the PLMN.
+- The ``key`` and ``opc`` values must match the ones programmed in the SIMs.
+- The IMSIs in a device group must belong to the PLMN of the slices that use it.

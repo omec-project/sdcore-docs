@@ -6,21 +6,26 @@
 SD-Core
 =======
 
-The SD-Core project is a 4G/5G disaggregated mobile core optimized for public
+The SD-Core project is a 5G disaggregated mobile core optimized for public
 cloud deployment in concert with distributed edge clouds. It exposes standard 3GPP interfaces
 enabling use of SD-Core as a conventional mobile core. SD-Core is an integral component
 of Aether, ONF's 5G Connected Edge platform for
 private mobile connectivity and edge cloud services. It can be rapidly deployed
-pre-integrated with Aether, as a standalone 5G/4G mobile core, or as control and
+pre-integrated with Aether, as a standalone 5G mobile core, or as control and
 dataplane (UPF) components integrated into custom designed solutions. This range
 of versatility makes the open source SD-Core platform ideally suited for the
 broadest range of use cases and deployment scenarios.
 
+.. note::
+   SD-Core 4G is deprecated. It is still packaged in the Helm charts, but it is no
+   longer developed or maintained, and it will be removed in a future release. Use the
+   5G core for new deployments.
+
 SD-Core is ideally suited for:
 
 - Small carriers
-- Private enterprise 4G/5G networks
-- Research communities and universities studying 3GPP 4G/5G technologies
+- Private enterprise 5G networks
+- Research communities and universities studying 3GPP 5G technologies
 
 
 Getting Started with SD-Core
@@ -82,7 +87,6 @@ Stay in touch by joining:
    deployment/deployment4G.rst
    deployment/deployment5G.rst
    deployment/deploymentupf.rst
-   deployment/deploymentueransim.rst
 
 .. toctree::
    :maxdepth: 2
@@ -100,8 +104,6 @@ Stay in touch by joining:
    :hidden:
    :glob:
 
-   developer/aiab.rst
-   developer/aiab5g.rst
    developer/gnbsim.rst
    developer/rogue-subscriber.rst
    developer/auto-scaling-5g-nfs.rst

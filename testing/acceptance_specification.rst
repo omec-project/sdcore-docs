@@ -5,6 +5,10 @@
 Acceptance Specification
 ========================
 
+.. note::
+   This is the legacy 4G (eNB-LTE core) acceptance specification for Aether Connected Edge
+   (ACE), kept for reference. SD-Core 4G is deprecated.
+
 Objectives
 ----------
 

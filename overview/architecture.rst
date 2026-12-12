@@ -5,12 +5,13 @@
 SD-Core as a Cloud Managed Service
 ==================================
 
-    * SD-Core is a flexible, agile, scalable, and configurable dual-mode 4G/5G core
-      network platform that builds upon and enhances ONF's OMEC and free5GC core
-      network platforms to support LTE, 5G NSA, and 5G SA services.
+    * SD-Core is a flexible, agile, scalable, and configurable 5G core network
+      platform that builds upon and enhances ONF's OMEC and free5GC core network
+      platforms.
 
-    * The SD-Core control plane provides the flexibility to simultaneously support
-      5G standalone, 5G non-standalone, and 4G/LTE deployments.
+    * SD-Core's 4G control plane, which provides LTE and 5G non-standalone (NSA)
+      support, is deprecated: it is still packaged in the Helm charts, but it is no
+      longer developed or maintained, and it will be removed in a future release.
 
     * SD-Core provides a rich set of APIs to Runtime Operation Control (ROC).
 
@@ -37,16 +38,20 @@ SD-Core architecture enables the following distinct features:
       upon which the SD-Core community has implemented numerous architectural changes that
       are integrated and optimized with SD-Core's BESS-UPF implementation along with several
       new features
-    - The solution enables 4G, 5G Standalone (SA) and 5G Non-Standalone (NSA) connectivity.
+    - The solution enables 5G Standalone (SA) connectivity. 4G and 5G Non-Standalone (NSA)
+      connectivity are provided by the deprecated 4G core.
+    - Besides the core network functions (AMF, SMF, UPF, NRF, AUSF, UDM, UDR, PCF and NSSF), SD-Core
+      provides an Application Function (AF) that requests QoS for IMS calls from the PCF over N5, and
+      a Non-3GPP Interworking Function (N3IWF) for untrusted non-3GPP access such as WiFi.
     - The architecture is fully disaggregated, composed of containerized components. Helm charts are
       provided to deploy SD-Core on K8s cluster.
     - The platform is configurable in runtime via an extensible set of APIs.
     - The solution is consumable as a cloud-managed service.
     - All interfaces are designed to be robust in order to handle all network errors including but
       not limited to packet loss, peer network function failure, and duplicate packets.
-    - SD-Core's 4G Core is designed to have a CUPS (Control-User Plane Separation) compliant architecture and
-      uses the 3GPP Packet Forwarding Control Protocol (PFCP) to implement CUPS
-    - SD-Core's 4G control plane has been enhanced to provide functional support for 5G Nonstandalone
+    - SD-Core's 4G Core (deprecated) is designed to have a CUPS (Control-User Plane Separation) compliant
+      architecture and uses the 3GPP Packet Forwarding Control Protocol (PFCP) to implement CUPS
+    - SD-Core's 4G control plane (deprecated) has been enhanced to provide functional support for 5G Nonstandalone
       operation with compliant eNBs and gNBs as per 3GPP specifications. 5G NSA related enhancements
       include support of the extended bearer rates on required interfaces as well as the 5G NSA attributes
       in the HSS.

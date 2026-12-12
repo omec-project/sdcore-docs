@@ -15,17 +15,21 @@ Metric-Function
 ---------------
 
 The Metric Function act as an aggregator and processor of metrics received from different 5G Network Functions.
-Currently, only SMF and AMF publishes metrics to the Metric Function as of this release.
+Currently, only SMF and AMF publish metrics to the Metric Function. It reads them from the Kafka topics
+``sdcore-data-source-amf`` and ``sdcore-data-source-smf``, so Kafka must be enabled.
 
 The Metric Function provides following features
 
 * API Service exposure
     It provides APIs to fetch various metrics as mentioned below
-        * GetSubscriberAll (/nmetric-func/v1/subscriber/all)
-        * GetSubscriberSummary (/nmetric-func/v1/subscriber/<imsi>)
-        * GetNfStatus (/nmetric-func/v1/nfstatus/<GNB/UPF>)
-        * GetNfServiceStats (/nmetric-func/v1/nfServiceStatsSummary/<AMF/SMF>) (not supported in this release)
-        * GetNfServiceStatsAll (/nmetric-func/v1/nfServiceStats/all) (not supported in this release)
+        * GetSubscriberAll (GET /nmetric-func/v1/subscriber/all)
+        * GetSubscriberSummary (GET /nmetric-func/v1/subscriber/<imsi>)
+        * GetNfStatus (GET /nmetric-func/v1/nfstatus/<GNB/UPF>)
+        * GetNfStatusAll (GET /nmetric-func/v1/nfstatus/all)
+        * TestIPs (POST /nmetric-func/v1/testIPs), which injects rogue IP addresses to test the controller
+* Rogue subscriber controller (optional, enabled with ``controllerFlag``)
+    It polls a user application for rogue UE IP addresses and revokes those subscribers. See
+    :ref:`rogue-subscriber`.
 * Prometheus Client exposure
     * It exposes Prometheus client interface for metrics scraping via Prometheus server
 * Analytics Function exposure(not supported in this release)

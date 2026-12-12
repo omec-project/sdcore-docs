@@ -30,13 +30,18 @@ Following diagram show one such use case of identifying malicious UE and then re
 * ROC updates the Config Server(webui) with updated Device Group(s) and slice(s) information.
 * AMF initiates a network-triggered deregistration procedure to detach the UE from the 5G core.
 
-The Metric-Function configuration to poll the user application
+The Metric-Function configuration to poll the user application. In the ``5g-control-plane``
+chart it goes under ``metricfunc.cfgFiles.metricscfg.yaml.configuration``; MetricFunc itself is
+off by default (``metricfunc.deploy: false``).
 
 .. code-block:: yaml
 
+   controllerFlag: true          # run the controller (default false)
    userAppApiServer:
      addr: "userapp.omec.svc"
      port: 9301
+     path: ""                    # optional path appended to http://<addr>:<port>
+     pollInterval: 30            # seconds between polls (default 30)
    rocEndPoint:
-     addr: "aether-roc-umbrella-aether-roc-gui-v2-1-external.aether-roc.svc"
+     addr: "roc-aether-roc-gui-v2-1-external.aether-roc.svc"
      port: 80

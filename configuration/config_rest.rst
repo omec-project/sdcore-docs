@@ -8,6 +8,15 @@ Configuration using REST Interface
 You can use any tool to generate REST messages to configure SD-Core with
 subscribers, device groups, and network slices.
 
+The REST API is served by the WebUI (webconsole) on its ``cfgport``, port 5000 by default. In the
+SD-Core Helm charts the WebUI Service is named ``webui``, so the examples below use
+``http://webui:5000``. Subscriber APIs are under ``/api``; device group, network slice and inventory
+APIs are under ``/config/v1``. POST and PUT requests for device groups and network slices must set
+the ``Content-Type: application/json`` header.
+
+When ``enableAuthentication`` is set in the WebUI configuration, every request must carry an
+``Authorization: Bearer <token>`` header, with a token obtained from ``POST /login``.
+
 
 Subscriber Configuration
 """"""""""""""""""""""""
@@ -20,27 +29,30 @@ Function responsible for authentication with the provided details.
 
 .. code-block:: text
 
-   URL: http://<config-service-name-or-ip>:<port>/api/subscriber/<imsi-xxx>
-   Example: http://<config-service-name-or-ip>:<port>/api/subscriber/imsi-208014567891209
+   URL: http://webui:5000/api/subscriber/<imsi-xxx>
+   Example: http://webui:5000/api/subscriber/imsi-208014567891209
 
 **Request Body:**
 
 .. code-block:: json
 
    {
-       "UeId": "208014567891209",
-       "plmnId": "20801",
+       "plmnID": "20801",
        "opc": "d4416644f6154936193433dd20a0ace0",
        "key": "465b5ce8b199b49faa5f0a2ee238a6bc",
        "sequenceNumber": "96"
    }
 
+The IMSI is taken from the URL. ``opc``, ``key`` and ``sequenceNumber`` are required; a request
+without them is refused with HTTP 400. A POST for a subscriber that already exists is refused with
+HTTP 409; use PUT, with the same body, to change the keys of an existing subscriber.
+
 **DELETE Request** - Remove a subscriber:
 
 .. code-block:: text
 
-   URL: http://<config-service-name-or-ip>:<port>/api/subscriber/<imsi-xxx>
-   Example: http://<config-service-name-or-ip>:<port>/api/subscriber/imsi-208014567891209
+   URL: http://webui:5000/api/subscriber/<imsi-xxx>
+   Example: http://webui:5000/api/subscriber/imsi-208014567891209
 
 Device Group Configuration
 """"""""""""""""""""""""""
@@ -53,8 +65,8 @@ for all users in this group.
 
 .. code-block:: text
 
-   URL: http://<config-service-name-or-ip>:<port>/device-group/<group-name>
-   Example: http://config5g:8080/device-group/iot-camera
+   URL: http://webui:5000/config/v1/device-group/<group-name>
+   Example: http://webui:5000/config/v1/device-group/iot-camera
 
 **Request Body:**
 
@@ -68,35 +80,42 @@ for all users in this group.
        ],
        "site-info": "menlo",
        "ip-domain-name": "pool1",
-       "ip-domain-expanded": {
-            "dnn": "internet",
-            "ue-ip-pool": "10.91.0.0/16",
-            "dns-primary": "8.8.8.8",
-            "dns-secondary": "8.8.4.4",
-            "mtu": 1460,
-            "ue-dnn-qos":
-            {
-                "dnn-mbr-uplink": 4000000,
-                "dnn-mbr-downlink": 20000000,
-                "bitrate-unit": "Mbps",
-                "traffic-class":
-                {
-                    "qci": 9,
-                    "arp": 1,
-                    "pdb": 2,
-                    "pelr": 1,
-                    "name": "platinum"
-                }
+       "ip-domains": [
+           {
+               "dnn": "internet",
+               "ue-ip-pool": "10.91.0.0/16",
+               "dns-primary": "8.8.8.8",
+               "dns-secondary": "8.8.4.4",
+               "mtu": 1460,
+               "ue-dnn-qos": {
+                   "dnn-mbr-uplink": 4000000,
+                   "dnn-mbr-downlink": 20000000,
+                   "bitrate-unit": "bps",
+                   "traffic-class": {
+                       "name": "platinum",
+                       "qci": 9,
+                       "arp": 1,
+                       "pdb": 300,
+                       "pelr": 6
+                   }
+               }
            }
-       }
+       ]
    }
+
+``ip-domains`` is a list: add one entry per DNN to give the group's subscribers several DNNs, each
+with its own UE IP pool and QoS. ``bitrate-unit`` is ``bps``, ``Kbps``, ``Mbps`` or ``Gbps``; the
+WebUI stores the rates in bps, so a GET returns them with ``bitrate-unit: bps``. An optional
+``msisdns`` list gives the subscribers their MSISDNs (GPSI): the n-th entry belongs to the n-th
+IMSI. ``arp`` is the ARP priority level (1 to 15). ``pdb`` and ``pelr`` are accepted and stored,
+but no network function currently uses them.
 
 **DELETE Request** - Remove a device group:
 
 .. code-block:: text
 
-   URL: http://<config-service-name-or-ip>:<port>/device-group/<group-name>
-   Example: http://config5g:8080/device-group/iot-camera
+   URL: http://webui:5000/config/v1/device-group/<group-name>
+   Example: http://webui:5000/config/v1/device-group/iot-camera
 
 .. note::
    REST API supports the PUT method to modify or replace device group configuration.
@@ -124,8 +143,8 @@ The example below creates a network slice with a set of eNBs/gNBs, UPF, and devi
 
 .. code-block:: text
 
-   URL: http://<config-service-name-or-ip>:<port>/network-slice/<slice-name>
-   Example: http://config5g:8080/network-slice/slice1
+   URL: http://webui:5000/config/v1/network-slice/<slice-name>
+   Example: http://webui:5000/config/v1/network-slice/slice1
 
 **Request Body:**
 
@@ -135,18 +154,6 @@ The example below creates a network slice with a set of eNBs/gNBs, UPF, and devi
        "slice-id": {
            "sst": "1",
            "sd": "010203"
-       },
-       "qos": {
-           "uplink": 4000000,
-           "downlink": 20000000,
-           "bitrate-unit": "Mbps",
-           "traffic-class": {
-               "qci": 9,
-               "arp": 1,
-               "pdb": 2,
-               "pelr": 1,
-               "name": "platinum"
-           }
        },
        "site-device-group": [
            "iot-camera"
@@ -174,8 +181,8 @@ The example below creates a network slice with a set of eNBs/gNBs, UPF, and devi
 
 .. code-block:: text
 
-   URL: http://<config-service-name-or-ip>:<port>/network-slice/<slice-name>
-   Example: http://config5g:8080/network-slice/slice1
+   URL: http://webui:5000/config/v1/network-slice/<slice-name>
+   Example: http://webui:5000/config/v1/network-slice/slice1
 
 .. note::
    Each slice must have a single UPF. Multiple UPFs cannot be added to a single slice.
@@ -194,8 +201,8 @@ at address ``10.91.1.3``.
 
 .. code-block:: text
 
-   URL: http://<config-service-name-or-ip>:<port>/network-slice/<slice-name>
-   Example: http://config5g:8080/network-slice/slice1
+   URL: http://webui:5000/config/v1/network-slice/<slice-name>
+   Example: http://webui:5000/config/v1/network-slice/slice1
 
 **Request Body:**
 
@@ -206,20 +213,6 @@ at address ``10.91.1.3``.
         {
             "sst": "1",
             "sd": "010203"
-        },
-        "qos":
-        {
-            "uplink": 4000000,
-            "downlink": 20000000,
-            "bitrate-unit": "Mbps",
-            "traffic-class":
-            {
-                "qci": 9,
-                "arp": 1,
-                "pdb": 2,
-                "pelr": 1,
-                "name": "platinum"
-            }
         },
         "site-device-group":
         [
@@ -257,7 +250,7 @@ at address ``10.91.1.3``.
                {
                    "name": "platinum",
                    "qci": 9,
-                   "arp": 125,
+                   "arp": 1,
                    "pdb": 300,
                    "pelr": 6
                }
@@ -294,13 +287,98 @@ configured against a standardized Non-GBR 5QI, since nothing would be guaranteed
        }
    }
 
-**DELETE Request** - Remove a network slice:
+A rule can also carry charging data for its PCC rule, which the PCF passes to the SMF:
 
-.. code-block:: text
+.. code-block:: json
 
-   URL: http://<config-service-name-or-ip>:<port>/network-slice/<slice-name>
-   Example: http://config5g:8080/network-slice/slice1
+   "charging-data": {
+       "rating-group": 10,
+       "service-id": 1,
+       "online": false,
+       "offline": true,
+       "metering-method": "VOLUME"
+   }
 
+``rating-group`` is required and must be greater than 0. ``service-id`` is optional (0 means none).
+``online`` and ``offline`` are optional; when both are set they must differ, and when left out the
+PDU session's default charging method applies. ``metering-method`` is ``DURATION``, ``VOLUME``,
+``DURATION_VOLUME`` or ``EVENT``.
+
+Request Validation
+""""""""""""""""""
+
+The WebUI refuses a device group or network slice that the core or the UPF could not apply, with
+HTTP 400 and a message naming the problem:
+
+- A device group or network slice name that does not start with a letter or contains characters
+  other than letters, digits, ``-`` and ``_``. The same applies to gNB names; a gNB TAC must be
+  between 1 and 16777215.
+- A device group ``traffic-class`` whose ``qci`` is not a standardized Non-GBR 5QI (see the note
+  above), or a negative or too large device group rate.
+- An application filtering rule without a ``traffic-class``.
+- A rule rate (``app-mbr-*``, ``app-gbr-*``) that is negative or above 2147483647 bps (about
+  2.1 Gbps) once converted from its ``bitrate-unit``.
+- For TCP (6) and UDP (17) rules, a port range that is out of order, outside 0 to 65535, or wider
+  than 100 ports. Leaving both ports at 0 matches any port.
+- A rule ``endpoint`` that is not an IP address, an IP prefix or ``any``.
+- Invalid ``charging-data`` (see above).
+- A slice PLMN with only one of MCC and MNC set, a change to the PLMN of an existing slice, or a
+  device group IMSI that does not start with the slice's MCC and MNC.
+- A slice that would give its UPF more than 8 distinct rule shapes. A shape is the combination of
+  an endpoint's prefix length, whether a protocol is set and whether a port is set; each shape uses
+  two entries of the UPF's rule lookup table. Raise the limit with ``upf-rule-shape-limit`` (up to
+  128) in the WebUI configuration, together with ``pdr_lookup_max_masks`` in the UPF's
+  ``upf.jsonc`` (see :doc:`config_upf`).
+
+Other REST Endpoints
+"""""""""""""""""""""
+
+.. list-table::
+   :header-rows: 1
+   :widths: 15 45 40
+
+   * - Method
+     - Path
+     - Purpose
+   * - GET
+     - ``/api/subscriber``, ``/api/subscriber/<imsi-xxx>``
+     - List subscribers, or read one
+   * - PUT
+     - ``/api/subscriber/<imsi-xxx>``
+     - Change an existing subscriber's keys
+   * - GET
+     - ``/api/registered-ue-context``, ``/api/registered-ue-context/<supi>``
+     - Registered UE contexts, read from the AMF
+   * - GET
+     - ``/api/ue-pdu-session-info/<smContextRef>``
+     - PDU session details, read from the SMF
+   * - GET
+     - ``/config/v1/device-group``, ``/config/v1/device-group/<group-name>``
+     - List device groups, or read one
+   * - PUT
+     - ``/config/v1/device-group/<group-name>``
+     - Replace a device group
+   * - GET
+     - ``/config/v1/network-slice``, ``/config/v1/network-slice/<slice-name>``
+     - List network slices, or read one
+   * - PUT
+     - ``/config/v1/network-slice/<slice-name>``
+     - Replace a network slice
+   * - GET, POST
+     - ``/config/v1/inventory/gnb``
+     - List or add gNBs in the inventory
+   * - PUT, DELETE
+     - ``/config/v1/inventory/gnb/<gnb-name>``
+     - Change or remove a gNB
+   * - GET, POST
+     - ``/config/v1/inventory/upf``
+     - List or add UPFs in the inventory
+   * - PUT, DELETE
+     - ``/config/v1/inventory/upf/<upf-hostname>``
+     - Change or remove a UPF
+   * - GET, POST, DELETE
+     - ``/config/v1/account``, ``/config/v1/account/<username>``
+     - User accounts; only when ``enableAuthentication`` is set
 
 .. note::
    ROC (Runtime Operational Controller) uses these REST APIs to configure SD-Core. ROC provides
