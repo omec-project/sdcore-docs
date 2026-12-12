@@ -33,7 +33,7 @@ The following YAML configuration shows the initial setup for Simapp:
                key: "465b5ce8b199b49faa5f0a2ee238a6bc"
                sequenceNumber: 96
              device-groups:
-             - name:  "4g-oaisim-user"
+             - name:  "oaisim-user"
                imsis:
                  - "208014567891201"
                  - "208014567891202"
@@ -63,7 +63,7 @@ The following YAML configuration shows the initial setup for Simapp:
                  sd: "010203"
                  sst: 1
                site-device-group:
-               - "4g-oaisim-user"
+               - "oaisim-user"
                site-info:
                  gNodeBs:
                  - name: "aiab-gnb1"
@@ -149,7 +149,7 @@ The changes will be automatically applied within 60 seconds. In the example belo
                key: "465b5ce8b199b49faa5f0a2ee238a6bc"
                sequenceNumber: 96
              device-groups:
-             - name:  "4g-oaisim-user"
+             - name:  "oaisim-user"
                imsis:
                  - "208014567891201"
                  - "208014567891202"
@@ -184,7 +184,7 @@ The changes will be automatically applied within 60 seconds. In the example belo
                  sd: "010203"
                  sst: 1
                site-device-group:
-               - "4g-oaisim-user"
+               - "oaisim-user"
                site-info:
                  gNodeBs:
                  - name: "aiab-gnb1"
@@ -238,7 +238,7 @@ from the 5G core.
                key: "465b5ce8b199b49faa5f0a2ee238a6bc"
                sequenceNumber: 96
              device-groups:
-             - name:  "4g-oaisim-user"
+             - name:  "oaisim-user"
                imsis:
                  - "208014567891201"
                  - "208014567891202"
@@ -271,7 +271,7 @@ from the 5G core.
                  sd: "010203"
                  sst: 1
                site-device-group:
-               - "4g-oaisim-user"
+               - "oaisim-user"
                site-info:
                  gNodeBs:
                  - name: "aiab-gnb1"
@@ -321,7 +321,7 @@ If you have multiple ranges with different key & opc values then adding multiple
                key: "465b5ce8b199b49faa5f0a2ee238a6bc"
                sequenceNumber: 96
              device-groups:
-             - name:  "4g-oaisim-user"
+             - name:  "oaisim-user"
                imsis:
                  - "208014567891201"
                  - "208014567891202"
@@ -356,7 +356,7 @@ If you have multiple ranges with different key & opc values then adding multiple
                  sd: "010203"
                  sst: 1
                site-device-group:
-               - "4g-oaisim-user"
+               - "oaisim-user"
                site-info:
                  gNodeBs:
                  - name: "aiab-gnb1"

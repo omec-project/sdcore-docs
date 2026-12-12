@@ -126,9 +126,14 @@ prerequisites that must be installed, watching the SD-Core namespace, before the
   ``5g-control-plane.config.mongodb.url`` and ``authUrl`` at it.
 - MongoDB runs as a replica set of two data members and an arbiter by default
   (``5g-control-plane.mongodb.members`` and ``arbiters``), so it keeps a primary while a member moves.
-- Kafka is disabled by default. The chart declares its ``Kafka`` and ``KafkaNodePool`` resources with
-  the ``kafka.strimzi.io/v1`` API, and the default Kafka version (4.3.2) requires Strimzi 1.3.1 or later;
-  with an older operator, set ``5g-control-plane.kafka.version`` to a version it supports.
+- Kafka is disabled by default. When you enable it, two requirements apply:
+
+  - The Strimzi operator must serve the ``kafka.strimzi.io/v1`` API. The chart declares its ``Kafka``
+    and ``KafkaNodePool`` resources with that API version and no setting changes it, so an operator
+    that does not serve it cannot be used.
+  - The operator must support the Kafka version. The default, 4.3.2 (``5g-control-plane.kafka.version``),
+    requires Strimzi 1.3.1 or later; with an operator that serves the ``v1`` API but not that Kafka
+    version, set ``kafka.version`` to one it supports.
 
 Step 1: Clone SD-Core 5G Helm Chart
 ''''''''''''''''''''''''''''''''''''
