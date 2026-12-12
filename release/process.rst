@@ -5,132 +5,106 @@
 Release Process
 ===============
 
-NOTE -- On or around Oct 16, 2024, the 'master' branch was renamed to be
-'main'.  Interpret documentation and expectations accordingly.  Not all
-references were updated to reflect the change.  Hopefully, all build
-statements were.
+SD-Core releases are driven by the **VERSION** file in each repository and by GitHub Actions
+workflows. Tags, container images and Helm charts are produced only by CI, never by hand.
 
-Prerequisites
--------------
+Versioning
+----------
 
-SD-Core makes the following assumptions about the components are included in a
-release:
+* Every component repository (for example ``amf``, ``smf`` or ``upf``) and the
+  ``sdcore-helm-charts`` repository has a **VERSION** file holding a SemVer version.
 
-Git tags
-""""""""
+* Between releases, **VERSION** carries a ``-dev`` suffix (for example ``3.3.5-dev``).
 
-Code receives Git tags as a part of the CI process
+* A release is made by merging a pull request to ``main`` that drops the suffix (for example
+  ``3.3.5-dev`` to ``3.3.5``).
 
-* Tag content comes from a **VERSION** file within the repo, and tags are
-  created only the version is a SemVer released version (example: ``1.2.3``, no
-  ``-dev`` or ``-rc`` extensions)
+* A released version can't be re-released or "fixed". If a release has a problem, make a new
+  version with the fix.
 
-* Tagging is *only done by the CI system* (GitHub Actions), which pushes tags to git
-  repos after a submit/merge of code which changes the **VERSION** file.
+Release pipeline
+----------------
 
-* CI system enforces tag uniqueness - no two commits have the same released
-  version tags.
+When a change to **VERSION** is merged to ``main``, the repository's ``push.yml`` workflow
+runs these jobs:
 
-  * You can't re-release or "fix" a version that has problem - make a new
-    version with fixes in it.
+* ``tag-github``: tags the commit ``vX.Y.Z`` (for example ``v3.3.4``) when **VERSION** holds
+  a released version. Tags are unique: no two commits get the same release tag.
 
-Docker container images
-"""""""""""""""""""""""
+* ``release-image``: builds the container image and publishes it, tagged ``rel-X.Y.Z`` (for
+  example ``5gc-amf:rel-3.3.4``), to the ``omec-project`` packages on GitHub
+  (https://github.com/orgs/omec-project/packages). The Helm charts reference images by this tag.
 
-All docker images are tagged based on their git tags.
+* ``update-version``: opens a pull request that moves **VERSION** to the next patch
+  ``-dev`` version (for example ``3.3.4`` to ``3.3.5-dev``), so development continues
+  without a manual step.
 
-* For released versions, the CI system should prevent a Dockerfile from
-  referencing a parent containers that are a moving target, such as ``latest``
-  or ``main``.
+* ``sbom-source`` and ``grype-scan``: generate an SPDX software bill of materials for the
+  release and scan it for known vulnerabilities.
 
-  * This allows a container to be rebuilt given an arbitrary git commit with
-    fair confidence that it will result in the same code in the container.
-
-* There are two sets of container images that are created when there is a new
-  code release (that is, when **VERSION** file changed by dropping the ``-dev``
-  suffix) and has a tag named ``rel-semver`` (e.g., rel-1.4.0):
-
-  * The first set of container images is pushed into the ``omec-project``
-    organization ``github.com/orgs/omec-project/packages``
-    (https://github.com/orgs/omec-project/packages)
-  * The second set of container images is pushed to ``DockerHub``
-    (https://hub.docker.com/u/omecproject).
-
-* Official images are only pushed to registries by the CI system
-
-    * Increases repeatability of the process, and prevents human accidents.
+The jobs are reusable workflows from the ``omec-project/.github`` repository.
 
 Helm charts
-"""""""""""
+-----------
 
-* Each chart may only contain references to released, SemVer tagged container images
+* All charts in ``sdcore-helm-charts`` share the repository's single **VERSION**. Chart
+  versions are not bumped chart by chart.
 
-  * Chart CI process must check that a chart version is unique - a chart can't
-    be created with the same version twice.  This should be done against the
-    chart repo.
+* On every merge to ``main``, CI sets each chart's version from **VERSION** and publishes the
+  charts to ``oci://ghcr.io/omec-project``:
 
-Release Steps
--------------
+  * a released version ``X.Y.Z`` is published as is;
+  * a ``X.Y.Z-dev`` version is published as the pre-release ``X.Y.Z-dev.<run number>``.
 
-All Helm charts are checked that the containers they use have a SemVer version
-tag
+* A chart release should reference only released, SemVer-tagged container images.
 
-A branch is created on the Helm charts repo, with the abbreviated name of the
-release - for example **sdcore-1.0**.
+* The charts repository is tagged and gets its next ``-dev`` version the same way as the
+  component repositories.
 
-To allow for future patches to go into the repo in a way that does not conflict
-with the version branch, each component repo's **VERSION** file should have it's
-minor version increased. (ex: 1.2.n to 1.3.0-dev, so future 1.3.n+1 component
-release can easily be created).
+Release branches
+----------------
 
-The same should be done on Helm charts in the chart repos post release, but the
-versions there should not include a ``-dev`` suffix because chart publishing
-requires that every new chart version be unique and unsuffixed SemVer is a
-more consistent release numbering pattern.
+Development happens on ``main``. Fixes for earlier releases go on release branches named
+``rel-X.Y`` in the component repositories, where ``X.Y`` is the component's own major and minor
+version, not the SD-Core release. When a release raises a component's major or minor version,
+the ``tag-github`` job sets ``release_branch`` and reports the previous version line as
+``version_branch``, without the ``rel-`` prefix: AMF moving from ``2.2.4-dev`` to ``3.0.0``
+reports ``2.2``, and the branch for AMF 2.2.x is ``rel-2.2``. No release workflow uses these
+outputs, so the job creates no branch; maintainers create release branches by hand. Find the
+branch from the version of the component you are fixing (the image tag the charts reference), not
+from the SD-Core release number.
 
-Finally, the ``sdcore-helm-charts`` repo overall **VERSION** should also be incremented
-to the next minor version (1.6.0-dev) on the **master** branch, so all 1.0.x
-releases of the overall charts repo will happen on the **sdcore-1.0** branch.
+A release branch should start at the latest ``vX.Y.Z`` tag of its line. AMF's ``rel-2.x``
+branches start later, at the commit that set the next version: ``rel-2.2`` points at ``v3.0.0``,
+not ``v2.2.3``, so it already contains the 3.0 changes. None of them has commits of its own.
 
-Creating releases on the 1.0.x branch
-"""""""""""""""""""""""""""""""""""""
+In the component repositories, the ``push.yml`` and ``main.yml`` workflows trigger only on
+``main``, and a release branch keeps that setting from the commit it was cut from (AMF's
+``rel-2.2`` does). On such a branch, a pull request gets no CI, and merging a **VERSION** change
+creates neither the tag nor the image. To release a fix for an earlier release:
 
-If a fix is needed only to the helm charts:
+1. Merge the fix to ``main`` first, when it applies there too.
 
-1. Make the fix on the master branch of sdcore-helm-charts (assuming that it is
-   required in both places).
+2. Make sure ``rel-X.Y`` exists and starts at the line's latest tag. If it does not exist, a
+   maintainer creates it from that tag, for example for AMF 2.2.x:
 
-2. After the master tests pass, manually cherry-pick the fix to the **sdcore-1.0**
-   branch (the Chart version would be different, requiring the manual step).
+   .. code-block:: bash
 
-3. Cherry-picked patchsets on that branch will be checked by the **sdcore-1.0**
-   branch of tests.
+      git push origin v2.2.3^{commit}:refs/heads/rel-2.2
 
-4. When it passes, submitting the change will make a new 1.0.x release
+   If it exists but starts after that tag, as AMF's ``rel-2.x`` branches do, a maintainer resets
+   it to the tag first, which loses nothing while the branch has no commits of its own.
 
-5. Update the documentation to reflect the chart changes, a description of the
-   changes m, and increment the tag on the docs from 1.0.n to 1.0.n+1, to
-   reflect the patch change.
+3. On the ``rel-X.Y`` branch, add the branch to the ``branches`` lists of ``main.yml``
+   (``pull_request`` and ``push``) and ``push.yml`` (``push``), so pull requests to the branch
+   run CI and a **VERSION** change on it runs the release pipeline.
 
-6. If all the charts are updated and working correctly, create a new charts
-   point release by increasing the 1.0.n **VERSION** file in the
-   sdcore-helm-charts repo.  This should be the same as the version in the
-   documentation.  Immediately make another patch that returns the
-   ``sdcore-helm-charts`` **VERSION** to 1.0.n+1-dev, so that development
-   patches can continue on that branch.
+4. Cherry-pick the fix to the branch, set **VERSION** to the next patch version of that line
+   (for example ``2.2.4`` after ``v2.2.3``), and merge it after CI passes.
 
-If a fix is needed to the components/containers that are included by the helm charts:
+5. Check that the release pipeline created the ``vX.Y.Z`` tag and published the
+   ``rel-X.Y.Z`` image. Don't update the charts until the image is published.
 
-1. Develop a fix to the issue on the master branch, get it approved after
-   passing master tests.
+6. Update the Helm charts to the new image version and release the charts as described above.
 
-2. If it does not exist, create an **sdcore-1.0** branch on the component repo,
-   starting at the commit where the **VERSION** of the component used in 1.0 was
-   created - this is known as "lazy branching".
-
-
-3. Manually cherry-pick to the **sdcore-1.0** branch of the component, increment
-   the patch version, and test with the **sdcore-1.0** version of
-   sdcore-system-tests and helm charts.
-
-4. Update helm charts and go through the helm chart update process above
+7. Update the release notes in this documentation to describe the fix.

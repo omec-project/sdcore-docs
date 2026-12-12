@@ -7,6 +7,11 @@
 4G - 3GPP Release Compliance
 ============================
 
+.. warning::
+   SD-Core 4G is deprecated. It is still packaged in the Helm charts, but it is no
+   longer developed or maintained, and it will be removed in a future release. Use the
+   5G core for new deployments.
+
 High Level Procedures Supported
 -------------------------------
 

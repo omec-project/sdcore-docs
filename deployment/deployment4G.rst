@@ -7,6 +7,11 @@
 4G Deployment Guide
 ====================
 
+.. warning::
+   SD-Core 4G is deprecated. It is still packaged in the Helm charts, but it is no
+   longer developed or maintained, and it will be removed in a future release. Use the
+   5G core for new deployments.
+
 Deployment Overview
 -------------------
 
@@ -58,7 +63,6 @@ Development Environments
 
 For setting up a 4G development environment, please refer to
 `Aether OnRamp <https://docs.aetherproject.org/onramp/overview.html>`_.
-The legacy :ref:`aiab-guide` is preserved for historical reference.
 
 Production Environments - 4G
 """"""""""""""""""""""""""""
@@ -83,6 +87,18 @@ While you can modify the existing ``values.yaml`` directly, we recommend creatin
 separate values file (e.g., ``myvalues.yaml``) using ``values.yaml`` as a template.
 This approach makes it easier to track your customizations and upgrade in the future.
 
+The umbrella chart installs the 5G control plane by default (``5g-control-plane.enable5G: true``)
+and leaves the 4G control plane off (``omec-control-plane.enable4G: false``). To install 4G, set
+at least the following in your values file:
+
+.. code-block:: yaml
+
+   omec-control-plane:
+     enable4G: true
+
+   5g-control-plane:
+     enable5G: false
+
 For detailed explanations of the supported Helm values, refer to the Configuration
 section below.
 
@@ -94,11 +110,11 @@ in the ``sdcore-4g`` namespace:
 
 .. code-block:: bash
 
-   helm install -n sdcore-4g --create-namespace -f myvalues.yaml sdcore-4g \
-     ./sdcore-helm-charts
+   helm install -n sdcore-4g --create-namespace -f myvalues.yaml sdcore-4g .
 
 .. note::
-   Adjust the chart path (``./sdcore-helm-charts``) to match your local directory structure where you cloned the sdcore-helm-charts repository.
+   Adjust the chart path (``.``, the ``sdcore-helm-charts`` umbrella chart directory) to match your
+   local directory structure where you cloned the sdcore-helm-charts repository.
 
 **Verify the Installation**
 

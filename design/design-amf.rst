@@ -8,8 +8,10 @@ AMF Design Overview
 ===================
 To make AMF cloud native application enhanced the existing design of AMF. Introduced a new service
 called SctpLb (SctpLoadbalancer) which receives ngap messages and distribute to Amf Instances. Also
-added DB support to Store UE Context. On successful completion of each procedure UE Context
-create/update/delete in MongoDB. AMF is tested with simulated gNB/UEs (gnbsim) for its stability.
+added optional DB support to store the UE context: when ``enableDBStore`` is set to true (the
+Helm chart default is false), the AMF creates, updates or deletes the UE context in MongoDB on
+successful completion of each procedure. AMF is tested with simulated gNB/UEs (gnbsim) for its
+stability.
 
 .. image:: ../_static/images/CN-AMF.png
   :width: 500px

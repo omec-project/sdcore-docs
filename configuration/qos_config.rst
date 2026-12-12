@@ -12,8 +12,9 @@ QoS Support Overview
   :align: center
 
 Below config snapshot shows how to configure application filtering in the network slice.
-Each application filter in the network slice can have action either ``permit`` or ``deny``
-Also each application has QoS rates. QoS rates are part of device groups are per UE limit.
+Each application filter in the network slice can have action either ``permit`` or ``deny``.
+Each application filtering rule can also have its own QoS rates. The QoS rates in a device group
+are per-UE limits.
 
 .. code-block:: yaml
 
@@ -22,9 +23,8 @@ Also each application has QoS rates. QoS rates are part of device groups are per
        cfgFiles:
          simapp.yaml:
            configuration:
-             provision-network-slice: true
              sub-provision-endpt:
-               addr: config4g
+               addr: webui
                port: 5000
              subscribers:
              - ueId-start: "208014567891201"
@@ -35,78 +35,82 @@ Also each application has QoS rates. QoS rates are part of device groups are per
                key: "465b5ce8b199b49faa5f0a2ee238a6bc"
                sequenceNumber: 96
              device-groups:
-             - name:  "4g-oaisim-user"
+             - name:  "oaisim-user"
                imsis:
                  - "208014567891201"
                  - "208014567891202"
                ip-domain-name: "pool1"
-               ip-domain-expanded:
-                 dnn: internet
-                 dns-primary: "8.8.8.8"
-                 mtu: 1460
-                 ue-ip-pool: "172.250.0.0/16"
-                 ue-dnn-qos:
-                   dnn-mbr-downlink: 20000000
-                   dnn-mbr-uplink: 4000000
+               ip-domains:
+                 - dnn: internet
+                   dns-primary: "8.8.8.8"
+                   mtu: 1460
+                   ue-ip-pool: "172.250.0.0/16"
+                   ue-dnn-qos:
+                     dnn-mbr-downlink: 20000000
+                     dnn-mbr-uplink: 4000000
+                     bitrate-unit: bps
+                     traffic-class:  #default bearer QCI/ARP
+                       name: "platinum"
+                       qci: 9
+                       arp: 1
+                       pdb: 300
+                       pelr: 6
+               site-info: "aiab"
+             network-slices:
+             - name: "default"
+               slice-id:
+                 sd: "010203"
+                 sst: 1
+               site-device-group:
+               - "oaisim-user"
+               application-filtering-rules:
+               - rule-name: "allow-app-1"
+                 priority: 250
+                 action: permit
+                 endpoint: "10.0.0.0/8"
+                 protocol: 6
+                 dest-port-start: 20005
+                 dest-port-end: 20005
+                 app-mbr-uplink: 1000000
+                 app-mbr-downlink: 20000000
                  bitrate-unit: bps
-                 traffic-class:  #default bearer QCI/ARP
+                 traffic-class:
                    name: "platinum"
                    qci: 9
                    arp: 1
                    pdb: 300
                    pelr: 6
-             site-info: "aiab"
-           network-slices:
-           - name: "default"
-             slice-id:
-               sd: "010203"
-               sst: 1
-             site-device-group:
-             - "4g-oaisim-user"
-             application-filtering-rules:
-             - rule-name: "deny-private1"
-               priority: 250
-               action: permit
-               endpoint: "10.0.0.0/8"
-               protocol: 6
-               dest-port-start: 20005
-               dest-port-end : 20005
-               app-mbr-uplink: 1000000
-               app-mbr-downlink: 20000000
-               bitrate-unit: bps
-               traffic-class:
-                 name: “platinum”
-                 qci: 9
-                 arp: 1
-                 pdb: 300
-                 pelr: 6
-             - rule-name: “deny-private-2”
-               priority: 251
-               action : permit
-               endpoint: "172.16.0.0/16"
-               protocol: 6
-               dest-port-start: 20005
-               dest-port-end : 20005
-               app-mbr-uplink: 1000000
-               app-mbr-downlink: 30000000
-               bitrate-unit: bps
-               traffic-class:
-                 name: “platinum”
-                 qci: 9
-                 arp: 1
-                 pdb: 300
-                 pelr: 6
-             site-info:
-               gNodeBs:
-               - name: "aiab-gnb1"
-                 tac: 1
-               plmn:
-                 mcc: "208"
-                 mnc: "01"
-               site-name: "aiab"
-               upf:
-                 upf-name: "upf"
-                 upf-port: 8805
+               - rule-name: "allow-app-2"
+                 priority: 251
+                 action: permit
+                 endpoint: "172.16.0.0/16"
+                 protocol: 6
+                 dest-port-start: 20005
+                 dest-port-end: 20005
+                 app-mbr-uplink: 1000000
+                 app-mbr-downlink: 30000000
+                 bitrate-unit: bps
+                 traffic-class:
+                   name: "platinum"
+                   qci: 9
+                   arp: 1
+                   pdb: 300
+                   pelr: 6
+               site-info:
+                 gNodeBs:
+                 - name: "aiab-gnb1"
+                   tac: 1
+                 plmn:
+                   mcc: "208"
+                   mnc: "01"
+                 site-name: "aiab"
+                 upf:
+                   upf-name: "upf"
+                   upf-port: 8805
+
+.. note::
+   Simapp can also set a rule's guaranteed bit rates (``app-gbr-uplink``, ``app-gbr-downlink``)
+   and ``charging-data``, with the same fields and checks as the REST API (see :doc:`config_rest`).
 
 BESS UPF Slice rate Configuration
 ----------------------------------

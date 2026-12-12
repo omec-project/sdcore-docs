@@ -14,6 +14,9 @@ Recent Changes
 Deployment
 """"""""""
 
+    - SD-Core 4G is deprecated. It is still packaged in the Helm charts, but it is no longer
+      developed or maintained, and it will be removed in a future release. See
+      :ref:`deployment_4G_guide`.
     - The Helm charts (6.x) no longer bundle the Bitnami MongoDB and Kafka charts. MongoDB is
       deployed through the MongoDB Controllers for Kubernetes operator (on by default, with
       authentication always on), and Kafka, when enabled, through the Strimzi Kafka Operator.
@@ -30,10 +33,28 @@ Deployment
     - The SMF no longer exposes ``pprof`` on its metrics port. Profiling is opt-in
       (``debugProfilePort``) and bound to ``127.0.0.1`` only.
     - gNBSim's HTTP server listens on the loopback address by default.
+    - The charts apply each network function's resource requests and limits by default
+      (``resources.enabled: true``); set it to ``false`` on small test machines.
+    - MongoDB runs two data members and an arbiter by default, so the database keeps a primary
+      while a member moves.
+    - The Kafka resources use Strimzi's ``kafka.strimzi.io/v1`` API, so the Strimzi operator
+      must serve it. The default Kafka version (4.3.2) needs Strimzi 1.3.1 or later.
+    - The ``bess-upf`` chart enables End Marker (``enable_end_marker``), so End Marker packets go
+      out on the old N3 tunnel after a path switch.
+    - The AMF Service can set ``externalTrafficPolicy``, so the AMF sees each gNB's real address
+      on N2.
+    - The network functions, WebUI, simapp, MetricFunc, UPF-Adapter and SCTPLB run as PID 1 in
+      their containers, so they receive SIGTERM directly and shut down cleanly.
+    - Every chart takes its version from the repository's single ``VERSION`` and is published to
+      ``oci://ghcr.io/omec-project``.
+    - A Helm chart for the Aether IMS (P-CSCF, I-CSCF and S-CSCF) is published from the new
+      ``ims-helm-charts`` repository, and OnRamp has an IMS deployment component.
 
 UPF
 """
 
+    - The UPF's slice rate API (``/v1/config/network-slices``) no longer applies a request it
+      refused as malformed. Before, such a request also set an unlimited slice meter.
     - UE IP addresses can be allocated from one pool per DNN (``ue_ip_pools``), selected by the
       Network Instance of the PDI. The single ``ue_ip_pool`` setting is deprecated. An exhausted
       pool is answered with PFCP cause 79.
@@ -41,10 +62,17 @@ UPF
       including final reports with the ``TERMR`` trigger on session deletion and URR removal.
     - PFCP robustness fixes: 24-bit sequence number wrap-around, retransmitted Session
       Deletion Requests, and PSREI on re-association when session retention is requested.
+    - URR volume quotas are enforced: traffic is dropped at the URR's QER gate while its quota
+      is exhausted, and the report carries the ``VOLQU`` trigger.
+    - ``pdr_lookup_max_masks`` sets how many distinct rule masks the PDR lookup holds (1 to 256;
+      0 or unset keeps the default of 16), and the PDR lookup now finds rules by UE address.
+    - A config-driven traffic generator (``conf/pktgen.jsonc``) for benchmarking the data path.
 
 Control Plane
 """""""""""""
 
+    - Simapp can set guaranteed bit rates (``app-gbr-uplink``, ``app-gbr-downlink``) and
+      ``charging-data`` on application filtering rules; before, only the REST API could.
     - NRF signs OAuth2 access tokens with a configured asymmetric key (``accessTokenKey``), and
       the NF instances query returns a TS 29.510 UriList with paging.
     - AMF requires the TS 29.509 link names in the AUSF authentication response; the legacy
@@ -58,8 +86,34 @@ Control Plane
       is configured against a Non-GBR 5QI.
     - WebUI requires the default 5QI of a device group to be a standardized Non-GBR 5QI and
       picks the default by priority level.
+    - SMF runs the network-requested PDU session modification procedure end to end (with
+      ``T3591``), acts on both the UE's and the radio's answers, and answers UE-requested
+      modifications. It sends the ``gNB-QosInformation`` IE, skips modifications for policy
+      decisions that change nothing, and tells the PCF when the UPF allocates a different UE
+      address.
+    - An application filtering rule can carry charging data (``charging-data``: rating group,
+      service ID, online/offline, metering method), which the PCF passes to the SMF in the PCC
+      rule. The ``openapi`` module adds an ``Nchf_ConvergedCharging`` client.
+    - WebUI refuses slices a UPF could not install: port ranges that are out of order, outside
+      0-65535 or wider than 100 ports, and more distinct rule shapes per UPF than
+      ``upf-rule-shape-limit`` allows (default 8, at most 128).
+    - AMF sends ``HandoverPreparationFailure`` for unknown or unsupported handover targets, and
+      validates a Path Switch Request before moving the UE to the target RAN.
+    - PCF sums the bandwidth of IMS media components, and accepts the TS 29.514
+      ``ascReqData`` wrapper in application session PATCH requests.
+    - UDR implements ``GET /policy-data/bdt-data``.
     - Several fixes to session handling in SMF, PCF, UDM, UDR and NSSF, including SMF PFCP
       panic containment and UDR returning HTTP 500 when database writes fail.
+
+Security
+""""""""
+
+    - The network functions log TLS session keys only when ``SSLKEYLOGFILE`` is set.
+    - WebUI no longer writes MongoDB passwords to its logs.
+    - WebUI and simapp no longer write subscribers' OPc, OP and Key to their logs.
+    - N3IWF protects against half-open IKE SA floods with a timeout, and fixes nil-dereference
+      and integer-overflow bugs in IKE and NGAP parsing.
+    - gNBSim enforces NAS integrity checks and bounds downlink message decoding.
 
 Roadmap
 -------
@@ -89,8 +143,8 @@ Cloud Native UPF
 gNBSim Features
 """""""""""""""
 
-    - Running multiple gNodeBs under same gNBSim container
-    - gNodeB handover support
+    - Xn handover profile (multiple gNBs in one gNBSim and an N2 handover profile are
+      already supported; see :ref:`gNB-Simulator`)
 
 NRF Notification
 """"""""""""""""

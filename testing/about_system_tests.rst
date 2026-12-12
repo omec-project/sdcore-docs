@@ -5,6 +5,11 @@
 Overview
 ========
 
+.. note::
+   This page describes the legacy test automation from the ONF-hosted Aether CI (Jenkins,
+   Robot Framework). It is kept for reference. Tests now run as GitHub Actions workflows; see
+   :ref:`sdcore-testing`.
+
 The goal and objective of SD-Core test automation is to build a framework that
 provides highly scalable and low maintenance code which will help cover various
 categories of tests.  Framework includes libraries and tools that allows both
@@ -27,6 +32,7 @@ of the test frameworks used:
 Test Automation
 ---------------
 
-`Jenkins <https://www.jenkins.io/>`_ is the primary automation server that is
-used to help trigger our automated tests. All Aether Jenkins jobs are
-created and run on the Aether Jenkins instance.
+Automated tests run as GitHub Actions workflows in each repository: pre-merge checks on every
+pull request, and a nightly CNTi run in ``sdcore-helm-charts`` (see :ref:`sdcore-testing`).
+The legacy setup used `Jenkins <https://www.jenkins.io/>`_ jobs on the Aether Jenkins
+instance.

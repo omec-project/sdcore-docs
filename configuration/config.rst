@@ -66,7 +66,7 @@ stores this configuration and publishes it to respective clients over REST/gRPC.
 
 **Step 1: Provision Subscribers in 4G/5G Subsystem**
 
-- Can be done only through Simapp
+- Can be done through Simapp or the REST API (see :doc:`config_rest`)
 - Configure IMSI (International Mobile Subscriber Identity) in SD-Core
 - Configure security keys for each subscriber
 - Subscribers can be created during system startup or at runtime
@@ -81,15 +81,14 @@ stores this configuration and publishes it to respective clients over REST/gRPC.
 
 - Create a network slice
 - Add device groups to the network slice
-- Configure slice-level QoS settings
 - Configure site information including UPF, eNBs/gNBs assigned to the slice
 - Define applications allowed to be accessed by this slice (see :ref:`application-filtering`)
+- Per-slice rate limits are set in the UPF, not in the slice (see :ref:`sdcore-qos`)
 
 .. note::
-   - Step 1 can only be performed through Simapp. Refer to Simapp override values.
-   - Steps 2 and 3 can be performed through either Simapp or ROC. Simapp has an option
-     to create network slices. Look for the configuration parameter
-     ``provision-network-slice: false`` in the Simapp configuration.
+   - Step 1 can be performed through Simapp or the REST API.
+   - Steps 2 and 3 can be performed through Simapp, the REST API or ROC. Simapp provisions
+     every device group and network slice listed in its configuration.
 
 .. note::
    If UPF is used to allocate UE address allocation then even if you have specified UE

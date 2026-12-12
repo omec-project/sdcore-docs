@@ -56,7 +56,6 @@ extensions = [
     'sphinx.ext.coverage',
     'sphinx.ext.graphviz',
     'sphinx.ext.ifconfig',
-    'sphinx.ext.intersphinx',
     'sphinx.ext.mathjax',
     'sphinx.ext.todo',
     'sphinxcontrib.spelling',
@@ -256,13 +255,3 @@ linkcheck_ignore = [
 
 linkcheck_timeout = 3
 linkcheck_retries = 2
-
-# -- options for Intersphinx extension ---------------------------------------
-
-intersphinx_mapping = {
-    'sphinx': ('https://www.sphinx-doc.org/en/master', None),
-    'aether': ('https://docs.aetherproject.org/', None),
-    'sysapproach5g': ('https://5g.systemsapproach.org/', None),
-    'sysapproachnet': ('https://book.systemsapproach.org/', None),
-    'sysapproachsdn': ('https://sdn.systemsapproach.org/', None),
-    }

@@ -5,14 +5,20 @@
 Frequently Asked Questions
 ==========================
 
+**Is SD-Core 4G still supported?**
+
+   No. SD-Core 4G is deprecated. It is still packaged in the Helm charts, but it is no
+   longer developed or maintained, and it will be removed in a future release. Use the
+   5G core for new deployments.
+
 **Does SD-Core support roaming architecture?**
 
-   SD-Core is primarily focused on private 5G and private LTE use cases, and
+   SD-Core is primarily focused on private 5G use cases, and
    therefore roaming aspects of the architecture are not currently supported.
 
 **Does SD-Core support charging functionality or CHF (Charging Network Function)?**
 
-   SD-Core is primarily focused on private 5G and private LTE use cases, and
+   SD-Core is primarily focused on private 5G use cases, and
    therefore charging-related aspects are not currently supported.
 
 **Is SD-Core/5G-Core cloud native?**

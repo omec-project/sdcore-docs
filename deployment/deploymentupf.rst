@@ -18,6 +18,20 @@ UPF Deployment Guide
 - IP address allocation supported at Control plane and also at UPF
 - UPF Attach/detach to SD-Core. UPF Pools created based on enterprise need.
 
+UPF Modes and Chart Defaults
+----------------------------
+
+The UPF datapath mode is set by ``mode`` in ``upf.jsonc``. The UPF supports ``dpdk``, ``af_packet`` and
+``af_xdp`` (and ``sim``, which generates synthetic traffic for testing).
+
+The ``bess-upf`` chart (``omec-user-plane`` in the umbrella chart) defaults to DPDK with SRIOV:
+``mode: dpdk``, ``config.upf.hugepage.enabled: true``, ``config.upf.sriov.enabled: true`` and
+``cniPlugin: vfioveth`` on both the access and core interfaces. Any other mode needs these defaults
+overridden, as shown in Option 1.
+
+The chart has no settings specific to ``af_xdp``: it adds the ``NET_ADMIN`` and ``NET_RAW``
+capabilities only in ``af_packet`` mode.
+
 Option1: AF_PACKET Mode UPF
 ----------------------------
 
@@ -25,6 +39,39 @@ Option1: AF_PACKET Mode UPF
 - OnRamp provides default configurations and examples for AF_PACKET mode
 - If performance is not the concern then this option should be considered
 - AF_PACKET mode is easy to deploy and does not need to do extra installations on K8s node
+
+With the ``bess-upf`` chart, AF_PACKET mode needs the DPDK and SRIOV defaults turned off and a CNI
+plugin that attaches the host interfaces, for example ``macvlan``:
+
+  .. code-block:: yaml
+
+     omec-user-plane:
+       config:
+         upf:
+           hugepage:
+             enabled: false
+           sriov:
+             enabled: false
+           routes:
+             - to: <your-host-IP>  # host where the UPF pod runs
+               via: 169.254.1.1
+           ran:
+             subnet: <the-ran-subnet-to-use>  # subnet of the gNB network
+           access:
+             ipam: static
+             cniPlugin: macvlan
+             iface: <interface-for-N3>
+             gateway: 192.168.252.1
+             ip: 192.168.252.3/24
+           core:
+             ipam: static
+             cniPlugin: macvlan
+             iface: <interface-for-N6>
+             gateway: 192.168.250.1
+             ip: 192.168.250.3/24
+           cfgFiles:
+             upf.jsonc:
+               mode: af_packet
 
 
 Option2: SRIOV and DPDK enabled UPF
@@ -70,8 +117,8 @@ Pre-requisite:
      $chmod +x dpdk-hugepages.py
      $./dpdk-hugepages.py -s
      Node Pages Size Total
-     0    2048  2Mb    4Gb
-     1    2048  2Mb    4Gb
+     0    16    1Gb    16Gb
+     1    16    1Gb    16Gb
 
      Hugepages mounted on /dev/hugepages
 
@@ -126,7 +173,7 @@ Step 1: Create VF devices and bind them to the vfio-pci driver
 
   .. code-block:: bash
 
-     curl https://raw.githubusercontent.com/ceph/dpdk/master/tools/dpdk-devbind.py -O dpdk-devbind.py
+     curl https://raw.githubusercontent.com/DPDK/dpdk/main/usertools/dpdk-devbind.py -O dpdk-devbind.py
      chmod +x dpdk-devbind.py
 
      ./dpdk-devbind.py -b vfio-pci 0000:b1:01.0
@@ -144,7 +191,8 @@ Step 2: Configure ``omec-user-plane`` values for SRIOV and DPDK
 Set the ``omec-user-plane`` values so the chart can generate the SRIOV device-plugin
 configuration and request the correct PCI resources. The important fields are:
 
-- ``config.upf.privileged: true`` when running with SRIOV-backed DPDK interfaces
+- ``config.upf.privileged``: ``false`` by default; set it to ``true`` when the UPF runs in a virtual
+  machine with SRIOV support
 - ``config.upf.hugepage.enabled: true`` to mount and request hugepages
 - ``config.upf.sriov.enabled: true`` to install the SRIOV device plugin and generated config
 - ``config.upf.access.iface`` and ``config.upf.core.iface`` set to the PF names used to create VFs
@@ -164,7 +212,7 @@ Example:
          enabled: true
        config:
          upf:
-           privileged: true
+           privileged: false  # true when the UPF runs in a VM with SRIOV support
            hugepage:
              enabled: true
            sriov:
@@ -172,7 +220,7 @@ Example:
            routes:
              - to: ${NODE_IP}/32
                via: 169.254.1.1
-           enb:
+           ran:
              subnet: ${RAN_SUBNET}
            access:
              ipam: static
@@ -255,3 +303,19 @@ Deploy SD-Core using the values file updated above.
 
  - This option should be preferred if performance is utmost important
  - Please refer to `UPF Installation Guide <https://docs.google.com/document/d/1-BT7XqVsL7ffBlD7aweYaScKDQH7Gv5tHKt-sJGuf6c/edit#>`_ guide for more details
+
+Other UPF Chart Options
+-----------------------
+
+- ``config.gratuitousArp``: an ``arping`` container pings the access and core gateways every ``interval``
+  seconds to keep their ARP entries fresh (on by default, every 10 seconds).
+- ``config.upf.closedLoop``: adds the ``closed-loop`` control server container, listening on
+  ``config.upf.closedLoopPort`` (off by default).
+- ``config.coreDump``: collect core dumps of the UPF on the node (off by default).
+- ``config.upfDump``: raw PFCP dumps for debugging; see :doc:`../configuration/config_upf`.
+- End Marker: the chart enables ``enable_end_marker`` (with ``endmarker_sockaddr``) in ``upf.jsonc``, so
+  the UPF sends End Marker packets on the old N3 tunnel when the SMF switches a session to a new gNB.
+- ``upf.jsonc`` also sets the datapath table sizes (``table_sizes``), ``max_sessions`` and, optionally,
+  ``pdr_lookup_max_masks`` (1-256, default 16), the number of distinct rule masks the PDR table holds;
+  each application filtering rule shape in use takes two, one per direction. See the UPF repository's
+  ``conf/upf.jsonc`` and ``docs/configuration-guide.md``.

@@ -7,11 +7,17 @@
 5G - 3GPP Release Compliance
 ============================
 
+SD-Core's 5G core implements the 3GPP Release 18 versions of its protocol specifications:
+NGAP (TS 38.413), NAS (TS 24.501), and the Service Based Interface APIs (for example,
+TS 29.510 for the NRF and TS 29.518 for the AMF).
+It supports the subset of Release 18 procedures and services listed on this page; features
+listed as not supported are not implemented.
+
 High Level Summary
 ------------------
 
 * Service based Interfaces supported
-    * Nnssf, Nnrf, Npcf, Nudm, Nausf, Namf, Nsmf
+    * Nnssf, Nnrf, Npcf, Nudm, Nudr, Nausf, Namf, Nsmf
 
 
 .. image:: ../_static/images/5G_Interfaces.png
@@ -19,13 +25,13 @@ High Level Summary
 
 
 * Reference model based Interfaces supported
-    * N1, N2, N3, N4, N6, N7, N8, N9, N10, N11, N12, N13, N15, N22
+    * N1, N2, N3, N4, N5, N6, N7, N8, N9, N10, N11, N12, N13, N15, N22, N35, N36
 
 .. image:: ../_static/images/5G_Arch_ reference_model.png
   :width: 700px
 
 * Unified Data Repository (UDR) Interfaces supported
-    * N8, N10, N13, N21, N35, N36, N37
+    * N35, N36
 
 * NF supported
     * AMF, NRF, SMF, PCF, UDM, UDR, NSSF, AUSF, N3IWF, AF
@@ -40,15 +46,16 @@ High Level Summary
     * AN Release
     * Network triggered Service Request
     * Xn based inter NG-RAN handover
+    * Intra-AMF N2 based inter NG-RAN handover
     * UPF usage reporting (PFCP URR with periodic, volume and time thresholds; TS 29.244)
     * Per-DNN UE IP address pools in the UPF, selected by Network Instance
 
 * High Level Features Not supported
     * Charging Interfaces
     * Lawful Intercept
-    * URLLC (Ultra Low Level Latency Communication)
+    * URLLC (Ultra-Reliable Low Latency Communication)
     * Location Based Services
-    * Inter NG-RAN node N2 based handover
+    * Inter-AMF N2 based handover (requires N14)
     * TSN ( Time Sensitive Networking)
 
 
@@ -129,7 +136,7 @@ AMF Compliance
         * N1N2 Message Subscribe (UE Specific) : Yes
         * N1N2 Message Unsubscribe (UE Specific) : Yes
         * N1 Message Notify (UE Specific) : Yes
-        * N2 Info Notify (UE Specific) : Yes
+        * N2 Info Notify (UE Specific) : No
         * Non Ue N2 Message Transfer : No
         * Non Ue N2 Info Subscribe : No
         * Non Ue N2 Info Unsubscribe : No
@@ -145,7 +152,7 @@ AMF Compliance
     * Event Exposure
         * Subscribe : Yes
         * Unsubscribe : Yes
-        * Notify : Yes
+        * Notify : No (reports are returned only in the subscribe response)
     * Mobile Terminated
         * Enable UE Reachability : No
         * Provide Domain Selection Info : Yes
@@ -179,6 +186,7 @@ AMF Compliance
         * Get SMF Selection Data : Yes
         * Get AM Data : Yes
         * Get SliceSelection Data : Yes
+        * SDM Info (UPU Ack) : Yes (the UDM does not implement it yet)
     * NSSF
         * Selection Data For Registration : Yes
 
@@ -207,7 +215,7 @@ NRF Compliance
         * NF Update : Yes
         * NF Deregister : Yes
         * NF Status Subscribe : Yes
-        * NF Status Notify : No
+        * NF Status Notify : Yes
         * NF Status Unsubscribe : Yes
         * NF List Retrieval : Yes (TS 29.510 UriList, with paging)
         * NF Profile Retrieval : Yes
@@ -238,7 +246,8 @@ AUSF Compliance
 * Service Operations
     * UE Authentication
         * Authenticate : Yes
-        * Deregister : No
+        * Deregister : Yes
+        * Delete 5G AKA / EAP Authentication Result : Yes
     * SoR Protection
         * Protect : No
     * UPU Protection
@@ -267,13 +276,13 @@ UDR Compliance
         * Unsubscribe : Yes
         * Notify : Yes
     * Policy Data Repository
-        * Query : Yes
-        * Create : Yes
-        * Delete : Yes
-        * Update : Yes
-        * Subscribe : Yes
-        * Unsubscribe : Yes
-        * Notify : Yes
+        * Query : Yes (AM policy data, SM policy data and BDT data)
+        * Create : No
+        * Delete : No
+        * Update : No
+        * Subscribe : No
+        * Unsubscribe : No
+        * Notify : No
     * Exposure Data Repository
         * Query : No
         * Create : No
@@ -283,13 +292,13 @@ UDR Compliance
         * Unsubscribe : No
         * Notify : No
     * Application Data Repository
-        * Query : Yes
-        * Create : Yes
-        * Delete : Yes
-        * Update : Yes
-        * Subscribe : Yes
-        * Unsubscribe : Yes
-        * Notify : Yes
+        * Query : No
+        * Create : No
+        * Delete : No
+        * Update : No
+        * Subscribe : No
+        * Unsubscribe : No
+        * Notify : No
     * Group IDmap
         * Query : No
 
@@ -323,7 +332,7 @@ UDM Compliance
         * ModifySubscription : Yes
         * Unsubscribe : Yes
         * Notification : Yes
-        * Info : Yes
+        * Info : No
     * UE Context Management
         * Registration : Yes
         * DeregistrationNotification : Yes
@@ -332,7 +341,7 @@ UDM Compliance
         * Update : Yes
         * P-CSCF Restoration Notification : No
         * P-CSCF Restoration Trigger : No
-        * AMF Deregistration : Yes
+        * AMF Deregistration : No
         * PEI Update : No
     * UE Authentication
         * Get : Yes
@@ -341,7 +350,7 @@ UDM Compliance
     * Event Exposure
         * Subscribe : Yes
         * Unsubscribe : Yes
-        * Notify : Yes
+        * Notify : No
         * Modify Subscription : Yes
     * Parameter Provision
         * Update : Yes
@@ -403,19 +412,56 @@ PCF Compliance
 * Services
     * AM Policy Control : Yes
     * SM Policy Control : Yes
+    * Policy Authorization : Yes
+    * BDT Policy Control : Yes
+    * UE Policy Control : No
 
 * Service Operations
     * SM Policy
         * SM Policy Control Create : Yes
-        * SM Policy Control Update : No
-        * SM Policy Control Update Notify : No
+        * SM Policy Control Get : Yes
+        * SM Policy Control Update : Yes
+        * SM Policy Control Update Notify : Yes
         * SM Policy Control Delete : Yes
     * AM Policy
         *  AM Policy Control Create : Yes
-        *  AM Policy Control Update : No
+        *  AM Policy Control Get : Yes
+        *  AM Policy Control Update : Yes
         *  AM Policy Control Update Notify : No
         *  AM Policy Control Delete : Yes
+    * Policy Authorization (N5)
+        * App Session Create : Yes
+        * App Session Get : Yes
+        * App Session Modify : Yes
+        * App Session Delete : Yes
+        * Events Subscription Update : Yes
+        * Events Subscription Delete : Yes
+        * P-CSCF Restoration : No
+    * BDT Policy Control
+        * Create : Yes
+        * Get : Yes
+        * Update : Yes
+    * UE Policy Control
+        * Create, Get, Update, Delete : No
 
+
+N3IWF Compliance
+----------------
+
+The Non-3GPP Interworking Function lets UEs reach the 5G core over untrusted non-3GPP access,
+such as WiFi. The UE builds an IPsec tunnel to the N3IWF, which relays its NAS signaling to the
+AMF over N2 and its user traffic to the UPF over N3. The AMF keeps separate registration state
+for 3GPP and non-3GPP access. The N3IWF is not deployed by the SD-Core Helm charts; it runs as
+a standalone binary or container.
+
+* Specifications
+   * 23.501
+   * 23.502
+   * 38.413 (NGAP)
+
+* Interfaces
+    * N2(AMF), N3(UPF) : Yes
+    * NWu(UE): IKEv2 and IPsec, with NAS over TCP : Yes
 
 AF Compliance
 -------------
