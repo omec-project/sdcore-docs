@@ -89,8 +89,8 @@ Other Simapp Options
 
 - ``imsi-start`` and ``imsi-end`` in a device group give its IMSIs as a range instead of an
   ``imsis`` list; both must be set.
-- ``msisdns`` in a device group lists the subscribers' MSISDNs: the n-th entry belongs to the n-th
-  IMSI. ``msisdn-start`` and ``msisdn-end`` give them as a range instead (for example,
+- ``msisdns`` in a device group lists the subscribers' MSISDNs, in the same order as the IMSIs.
+  ``msisdn-start`` and ``msisdn-end`` give them as a range instead (for example,
   ``msisdn-9000000001`` to ``msisdn-9000000010``); the two values must have the same prefix and
   number of digits.
 - ``max-workers`` under ``configuration`` sets how many requests Simapp sends to the WebUI in

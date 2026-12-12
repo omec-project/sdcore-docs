@@ -26,7 +26,7 @@ The Metric Function provides following features
         * GetSubscriberSummary (GET /nmetric-func/v1/subscriber/<imsi>)
         * GetNfStatus (GET /nmetric-func/v1/nfstatus/<GNB/UPF>)
         * GetNfStatusAll (GET /nmetric-func/v1/nfstatus/all)
-        * TestIPs (POST /nmetric-func/v1/testIPs), which injects rogue IP addresses to test the controller
+        * TestIPs (``POST /nmetric-func/v1/testIPs``), which injects rogue IP addresses to test the controller
 * Rogue subscriber controller (optional, enabled with ``controllerFlag``)
     It polls a user application for rogue UE IP addresses and revokes those subscribers. See
     :ref:`rogue-subscriber`.

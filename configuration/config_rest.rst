@@ -106,8 +106,8 @@ for all users in this group.
 ``ip-domains`` is a list: add one entry per DNN to give the group's subscribers several DNNs, each
 with its own UE IP pool and QoS. ``bitrate-unit`` is ``bps``, ``Kbps``, ``Mbps`` or ``Gbps``; the
 WebUI stores the rates in bps, so a GET returns them with ``bitrate-unit: bps``. An optional
-``msisdns`` list gives the subscribers their MSISDNs (GPSI): the n-th entry belongs to the n-th
-IMSI. ``arp`` is the ARP priority level (1 to 15). ``pdb`` and ``pelr`` are accepted and stored,
+``msisdns`` list gives the subscribers their MSISDNs (GPSI), in the same order as the IMSIs.
+``arp`` is the ARP priority level (1 to 15). ``pdb`` and ``pelr`` are accepted and stored,
 but no network function currently uses them.
 
 **DELETE Request** - Remove a device group:

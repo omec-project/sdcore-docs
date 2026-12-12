@@ -63,6 +63,7 @@ Nudm
 Nudr
 OAuth
 ONF
+OPc
 OpenSSF
 PCF
 PCRF
@@ -91,6 +92,7 @@ UEs
 Ue
 Wireshark
 Xn
+ack
 aether
 aetherproject
 aiab
@@ -124,6 +126,7 @@ dataplane
 de
 defaultAs
 demultiplexer
+dereference
 deregister
 deregistration
 dev
@@ -175,6 +178,7 @@ init
 instantiation
 intel
 interworking
+intra
 iommu
 iot
 ip
@@ -188,6 +192,7 @@ kubernetes
 kustomization
 latencies
 linters
+liveness
 loopback
 macroENB
 mbr
@@ -271,6 +276,7 @@ sst
 stabilisation
 tac
 tcp
+telecom
 testcases
 tunnelling
 udm
