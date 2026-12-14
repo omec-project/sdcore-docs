@@ -64,6 +64,7 @@ Nudr
 OAuth
 ONF
 OPc
+OpenAPI
 OpenSSF
 PCF
 PCRF

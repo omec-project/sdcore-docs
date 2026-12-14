@@ -316,6 +316,7 @@ Other UPF Chart Options
 - End Marker: the chart enables ``enable_end_marker`` (with ``endmarker_sockaddr``) in ``upf.jsonc``, so
   the UPF sends End Marker packets on the old N3 tunnel when the SMF switches a session to a new gNB.
 - ``upf.jsonc`` also sets the datapath table sizes (``table_sizes``), ``max_sessions`` and, optionally,
-  ``pdr_lookup_max_masks`` (1-256, default 16), the number of distinct rule masks the PDR table holds;
-  each application filtering rule shape in use takes two, one per direction. See the UPF repository's
-  ``conf/upf.jsonc`` and ``docs/configuration-guide.md``.
+  ``pdr_lookup_max_masks`` (1-256, default 16), the number of distinct rule masks the PDR table holds.
+  A rule that matches the UE address exactly, as every filter the WebUI writes does, is indexed by
+  UE address and takes no mask; each other application filtering rule shape in use takes two, one
+  per direction. See the UPF repository's ``conf/upf.jsonc`` and ``docs/configuration-guide.md``.

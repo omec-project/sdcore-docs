@@ -35,7 +35,7 @@ are per-UE limits.
                key: "465b5ce8b199b49faa5f0a2ee238a6bc"
                sequenceNumber: 96
              device-groups:
-             - name:  "4g-oaisim-user"
+             - name:  "oaisim-user"
                imsis:
                  - "208014567891201"
                  - "208014567891202"
@@ -62,7 +62,7 @@ are per-UE limits.
                  sd: "010203"
                  sst: 1
                site-device-group:
-               - "4g-oaisim-user"
+               - "oaisim-user"
                application-filtering-rules:
                - rule-name: "allow-app-1"
                  priority: 250

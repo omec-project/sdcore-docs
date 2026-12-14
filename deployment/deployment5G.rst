@@ -67,6 +67,9 @@ Hardware Resource Requirements
   * - MetricFunc (optional, off by default)
     - 1 CPU Core
     - 1Gi
+  * - Kafka (optional, off by default; per broker, 1 by default)
+    - 0.25 CPU Cores (limit 1)
+    - 512Mi (limit 1Gi)
   * - MongoDB (per pod; 2 data members and 1 arbiter by default)
     - 2 CPU Cores (``mongod``, limit 4) + 0.1 (agent)
     - 1Gi (``mongod``, limit 2Gi) + 256Mi (agent)
@@ -78,6 +81,35 @@ The charts apply these requests, with equal limits unless noted, by default
 (``resources.enabled: true`` in ``5g-control-plane``, ``omec-sub-provision`` and ``bess-upf``). On a
 machine too small for them, such as a test installation, set ``resources.enabled: false`` in those
 charts or lower the requests.
+
+``resources.enabled`` does not cover MongoDB or Kafka: the chart always applies
+``5g-control-plane.mongodb.resources`` and ``5g-control-plane.kafka.resources``. With the defaults,
+the three MongoDB pods alone request 6.3 CPU cores (3 x 2.1), more than a four-core machine has, so
+lower their requests as well. For example:
+
+.. code-block:: yaml
+
+   5g-control-plane:
+     resources:
+       enabled: false
+     mongodb:
+       resources:
+         mongod:
+           requests:
+             cpu: 250m        # per pod; the limits (4 CPU, 2Gi) stay
+             memory: 512Mi
+
+   omec-sub-provision:
+     resources:
+       enabled: false
+
+   omec-user-plane:   # the bess-upf chart in the umbrella chart
+     resources:
+       enabled: false
+
+This leaves MongoDB requesting about 1 CPU core (3 x 0.35) in total. A few small UPF helper containers
+(0.128 CPU each) and the hugepages, when enabled, keep their requests. When Kafka is enabled, lower
+``5g-control-plane.kafka.resources`` the same way if needed.
 
 .. note::
    SD-Core deployment is tested on Intel/AMD hardware. There is WIP to run SD-Core
@@ -126,9 +158,14 @@ prerequisites that must be installed, watching the SD-Core namespace, before the
   ``5g-control-plane.config.mongodb.url`` and ``authUrl`` at it.
 - MongoDB runs as a replica set of two data members and an arbiter by default
   (``5g-control-plane.mongodb.members`` and ``arbiters``), so it keeps a primary while a member moves.
-- Kafka is disabled by default. The chart declares its ``Kafka`` and ``KafkaNodePool`` resources with
-  the ``kafka.strimzi.io/v1`` API, and the default Kafka version (4.3.2) requires Strimzi 1.3.1 or later;
-  with an older operator, set ``5g-control-plane.kafka.version`` to a version it supports.
+- Kafka is disabled by default. When you enable it, two requirements apply:
+
+  - The Strimzi operator must serve the ``kafka.strimzi.io/v1`` API. The chart declares its ``Kafka``
+    and ``KafkaNodePool`` resources with that API version and no setting changes it, so an operator
+    that does not serve it cannot be used.
+  - The operator must support the Kafka version. The default, 4.3.2 (``5g-control-plane.kafka.version``),
+    requires Strimzi 1.3.1 or later; with an operator that serves the ``v1`` API but not that Kafka
+    version, set ``kafka.version`` to one it supports.
 
 Step 1: Clone SD-Core 5G Helm Chart
 ''''''''''''''''''''''''''''''''''''

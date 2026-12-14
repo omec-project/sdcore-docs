@@ -30,18 +30,37 @@ Following diagram show one such use case of identifying malicious UE and then re
 * ROC updates the Config Server(webui) with updated Device Group(s) and slice(s) information.
 * AMF initiates a network-triggered deregistration procedure to detach the UE from the 5G core.
 
-The Metric-Function configuration to poll the user application. In the ``5g-control-plane``
-chart it goes under ``metricfunc.cfgFiles.metricscfg.yaml.configuration``; MetricFunc itself is
-off by default (``metricfunc.deploy: false``).
+The Metric-Function configuration to poll the user application. MetricFunc is off by default in
+the ``5g-control-plane`` chart (``config.metricfunc.deploy: false``). Its configuration file is the
+``metricscfg.yaml`` entry of ``config.metricfunc.cfgFiles``; ``metricscfg.yaml`` is a literal key,
+so set it as a nested map in a values file rather than as a dotted ``--set`` path.
+
+MetricFunc learns each subscriber's IP address from the events SMF and AMF publish to Kafka, so
+Kafka must be enabled too (``kafka.enabled``, off by default). Without it the controller cannot
+map a rogue IP address to an IMSI and skips that address, so nothing is revoked. Enabling Kafka
+requires the Strimzi Kafka operator in the cluster; see
+:ref:`Step 0 of the 5G deployment guide <deployment/deployment5G:Step 0: Install the Database Operators>`
+for the operator and its version requirements. A values file that turns on both:
 
 .. code-block:: yaml
 
-   controllerFlag: true          # run the controller (default false)
-   userAppApiServer:
-     addr: "userapp.omec.svc"
-     port: 9301
-     path: ""                    # optional path appended to http://<addr>:<port>
-     pollInterval: 30            # seconds between polls (default 30)
-   rocEndPoint:
-     addr: "roc-aether-roc-gui-v2-1-external.aether-roc.svc"
-     port: 80
+   5g-control-plane:
+     kafka:
+       enabled: true                 # SMF and AMF publish subscriber events; needs Strimzi
+     config:
+       metricfunc:
+         deploy: true
+         cfgFiles:
+           metricscfg.yaml:
+             configuration:
+               controllerFlag: true          # run the controller (default false)
+               userAppApiServer:
+                 addr: "userapp.omec.svc"
+                 port: 9301
+                 path: ""                    # optional path appended to http://<addr>:<port>
+                 pollInterval: 30            # seconds between polls (default 30)
+               rocEndPoint:
+                 addr: "roc-aether-roc-gui-v2-1-external.aether-roc.svc"
+                 port: 80
+
+Helm merges these maps with the chart's defaults, so the default Kafka ``nfStreams`` stay in place.

@@ -33,7 +33,7 @@ The following YAML configuration shows the initial setup for Simapp:
                key: "465b5ce8b199b49faa5f0a2ee238a6bc"
                sequenceNumber: 96
              device-groups:
-             - name:  "4g-oaisim-user"
+             - name:  "oaisim-user"
                imsis:
                  - "208014567891201"
                  - "208014567891202"
@@ -63,7 +63,7 @@ The following YAML configuration shows the initial setup for Simapp:
                  sd: "010203"
                  sst: 1
                site-device-group:
-               - "4g-oaisim-user"
+               - "oaisim-user"
                site-info:
                  gNodeBs:
                  - name: "aiab-gnb1"
@@ -82,7 +82,9 @@ The following YAML configuration shows the initial setup for Simapp:
 
 ``sub-provision-endpt`` is the WebUI's REST endpoint: in the SD-Core Helm charts its Service is
 ``webui`` on port 5000. Simapp provisions every device group and network slice in its
-configuration. A device group's ``ip-domains`` is a list, with one entry per DNN.
+configuration. A device group's ``ip-domains`` is a list, with one entry per DNN. The deprecated 4G
+WebUI (``config4g``) needs an older Simapp and a different device-group format; see
+:ref:`deployment_4G_guide`.
 
 Other Simapp Options
 """""""""""""""""""""
@@ -95,6 +97,9 @@ Other Simapp Options
   number of digits.
 - ``max-workers`` under ``configuration`` sets how many requests Simapp sends to the WebUI in
   parallel (default 50).
+- ``app-gbr-uplink``, ``app-gbr-downlink`` and ``charging-data`` need simapp 1.10.1 or later
+  (Helm charts 6.1.8 or later). Simapp 1.10.0 and earlier ignore them without an error, so the
+  rule is provisioned without them.
 - ``app-gbr-uplink`` and ``app-gbr-downlink`` in an application filtering rule set its guaranteed
   bit rates, in the rule's ``bitrate-unit``. The WebUI checks them as it does for the REST API (see
   :doc:`config_rest`).
@@ -149,7 +154,7 @@ The changes will be automatically applied within 60 seconds. In the example belo
                key: "465b5ce8b199b49faa5f0a2ee238a6bc"
                sequenceNumber: 96
              device-groups:
-             - name:  "4g-oaisim-user"
+             - name:  "oaisim-user"
                imsis:
                  - "208014567891201"
                  - "208014567891202"
@@ -184,7 +189,7 @@ The changes will be automatically applied within 60 seconds. In the example belo
                  sd: "010203"
                  sst: 1
                site-device-group:
-               - "4g-oaisim-user"
+               - "oaisim-user"
                site-info:
                  gNodeBs:
                  - name: "aiab-gnb1"
@@ -238,7 +243,7 @@ from the 5G core.
                key: "465b5ce8b199b49faa5f0a2ee238a6bc"
                sequenceNumber: 96
              device-groups:
-             - name:  "4g-oaisim-user"
+             - name:  "oaisim-user"
                imsis:
                  - "208014567891201"
                  - "208014567891202"
@@ -271,7 +276,7 @@ from the 5G core.
                  sd: "010203"
                  sst: 1
                site-device-group:
-               - "4g-oaisim-user"
+               - "oaisim-user"
                site-info:
                  gNodeBs:
                  - name: "aiab-gnb1"
@@ -321,7 +326,7 @@ If you have multiple ranges with different key & opc values then adding multiple
                key: "465b5ce8b199b49faa5f0a2ee238a6bc"
                sequenceNumber: 96
              device-groups:
-             - name:  "4g-oaisim-user"
+             - name:  "oaisim-user"
                imsis:
                  - "208014567891201"
                  - "208014567891202"
@@ -356,7 +361,7 @@ If you have multiple ranges with different key & opc values then adding multiple
                  sd: "010203"
                  sst: 1
                site-device-group:
-               - "4g-oaisim-user"
+               - "oaisim-user"
                site-info:
                  gNodeBs:
                  - name: "aiab-gnb1"

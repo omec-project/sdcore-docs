@@ -7,11 +7,17 @@
 5G - 3GPP Release Compliance
 ============================
 
-SD-Core's 5G core implements the 3GPP Release 18 versions of its protocol specifications:
-NGAP (TS 38.413), NAS (TS 24.501), and the Service Based Interface APIs (for example,
-TS 29.510 for the NRF and TS 29.518 for the AMF).
-It supports the subset of Release 18 procedures and services listed on this page; features
-listed as not supported are not implemented.
+SD-Core's 5G core is built on the 3GPP Release 18 versions of its protocol specifications:
+
+- NGAP (``ngap`` module): generated from the TS 38.413 V18.1.0 ``ASN.1`` definitions (``38413-i10``).
+- NAS (``nas`` module): TS 24.501 Release 18; its cause values are checked against V18.13.0.
+- Service Based Interface APIs (``openapi`` module): generated from the Release 18 OpenAPI
+  definitions, for example TS 29.510 V18.6.0 (NRF), TS 29.518 V18.5.0 (AMF), TS 29.502 V18.6.0
+  (SMF) and TS 29.512 V18.5.0 (PCF).
+
+Messages and information elements follow those versions. This is not a conformance
+certification: SD-Core supports the subset of Release 18 procedures and services listed on this
+page, and features listed as not supported are not implemented.
 
 High Level Summary
 ------------------

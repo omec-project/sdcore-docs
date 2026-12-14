@@ -54,7 +54,8 @@ UPF
 """
 
     - The UPF's slice rate API (``/v1/config/network-slices``) no longer applies a request it
-      refused as malformed. Before, such a request also set an unlimited slice meter.
+      refused as malformed (UPF 2.6.7, Helm charts 6.1.8). Before, such a request also set an
+      unlimited slice meter.
     - UE IP addresses can be allocated from one pool per DNN (``ue_ip_pools``), selected by the
       Network Instance of the PDI. The single ``ue_ip_pool`` setting is deprecated. An exhausted
       pool is answered with PFCP cause 79.
@@ -65,14 +66,16 @@ UPF
     - URR volume quotas are enforced: traffic is dropped at the URR's QER gate while its quota
       is exhausted, and the report carries the ``VOLQU`` trigger.
     - ``pdr_lookup_max_masks`` sets how many distinct rule masks the PDR lookup holds (1 to 256;
-      0 or unset keeps the default of 16), and the PDR lookup now finds rules by UE address.
+      0 or unset keeps the default of 16), and the PDR lookup now finds rules by UE address: a
+      rule that matches the UE address exactly takes no mask.
     - A config-driven traffic generator (``conf/pktgen.jsonc``) for benchmarking the data path.
 
 Control Plane
 """""""""""""
 
     - Simapp can set guaranteed bit rates (``app-gbr-uplink``, ``app-gbr-downlink``) and
-      ``charging-data`` on application filtering rules; before, only the REST API could.
+      ``charging-data`` on application filtering rules (simapp 1.10.1, Helm charts 6.1.8); before,
+      only the REST API could.
     - NRF signs OAuth2 access tokens with a configured asymmetric key (``accessTokenKey``), and
       the NF instances query returns a TS 29.510 UriList with paging.
     - AMF requires the TS 29.509 link names in the AUSF authentication response; the legacy
@@ -110,7 +113,8 @@ Security
 
     - The network functions log TLS session keys only when ``SSLKEYLOGFILE`` is set.
     - WebUI no longer writes MongoDB passwords to its logs.
-    - WebUI and simapp no longer write subscribers' OPc, OP and Key to their logs.
+    - WebUI (from 3.1.6) and simapp (from 1.10.1) no longer write subscribers' OPc, OP and Key to
+      their logs. The Helm charts use these versions from 6.1.8.
     - N3IWF protects against half-open IKE SA floods with a timeout, and fixes nil-dereference
       and integer-overflow bugs in IKE and NGAP parsing.
     - gNBSim enforces NAS integrity checks and bounds downlink message decoding.

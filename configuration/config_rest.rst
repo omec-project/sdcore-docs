@@ -15,7 +15,10 @@ APIs are under ``/config/v1``. POST and PUT requests for device groups and netwo
 the ``Content-Type: application/json`` header.
 
 When ``enableAuthentication`` is set in the WebUI configuration, every request must carry an
-``Authorization: Bearer <token>`` header, with a token obtained from ``POST /login``.
+``Authorization: Bearer <token>`` header, with a token obtained from ``POST /login``. Only then does
+the WebUI serve ``POST /login`` and the ``/config/v1/account`` endpoints (see
+`Other REST Endpoints`_); otherwise they return 404. While no account exists,
+``POST /config/v1/account`` needs no token, and the first account it creates is the admin.
 
 
 Subscriber Configuration
@@ -74,9 +77,9 @@ for all users in this group.
 
    {
        "imsis": [
-           "123456789123456",
-           "123456789123457",
-           "123456789123458"
+           "315010000000001",
+           "315010000000002",
+           "315010000000003"
        ],
        "site-info": "menlo",
        "ip-domain-name": "pool1",
@@ -325,10 +328,13 @@ HTTP 400 and a message naming the problem:
 - A slice PLMN with only one of MCC and MNC set, a change to the PLMN of an existing slice, or a
   device group IMSI that does not start with the slice's MCC and MNC.
 - A slice that would give its UPF more than 8 distinct rule shapes. A shape is the combination of
-  an endpoint's prefix length, whether a protocol is set and whether a port is set; each shape uses
-  two entries of the UPF's rule lookup table. Raise the limit with ``upf-rule-shape-limit`` (up to
-  128) in the WebUI configuration, together with ``pdr_lookup_max_masks`` in the UPF's
-  ``upf.jsonc`` (see :doc:`config_upf`).
+  an endpoint's prefix length, whether a protocol is set and whether a port is set. Raise the limit
+  with ``upf-rule-shape-limit`` (up to 128) in the WebUI configuration. From UPF 2.6.4, which the
+  Helm charts deploy, the UPF looks these rules up by UE address, and every filter the WebUI writes
+  matches the UE address exactly (``to assigned``), so they use no masks of the UPF's rule lookup
+  table and ``pdr_lookup_max_masks`` does not need to change. On an older UPF, each shape uses two
+  masks, one per direction, so raise ``pdr_lookup_max_masks`` in the UPF's ``upf.jsonc`` with the
+  limit (see :doc:`config_upf`).
 
 Other REST Endpoints
 """""""""""""""""""""
@@ -376,9 +382,16 @@ Other REST Endpoints
    * - PUT, DELETE
      - ``/config/v1/inventory/upf/<upf-hostname>``
      - Change or remove a UPF
-   * - GET, POST, DELETE
-     - ``/config/v1/account``, ``/config/v1/account/<username>``
-     - User accounts; only when ``enableAuthentication`` is set
+   * - GET, POST
+     - ``/config/v1/account``
+     - List user accounts (admin only), or create one (admin only, except the first account)
+   * - GET, DELETE
+     - ``/config/v1/account/<username>``
+     - Read a user account (admin, or that user), or delete it (admin only; an admin account
+       cannot be deleted)
+   * - POST
+     - ``/config/v1/account/<username>/change_password``
+     - Change a user's password (admin, or that user)
 
 .. note::
    ROC (Runtime Operational Controller) uses these REST APIs to configure SD-Core. ROC provides
