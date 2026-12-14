@@ -20,15 +20,16 @@ Use transient storage (empty dir)
 
 .. code-block:: yaml
 
-  upfDump:
-    enabled: true
-    dir: /var/log/upf/pfcp_dumps
-    upfName: my-upf-instance
-    maxBytes: 104857600  # 100 MiB total per-instance
-    maxFiles: 1000
-    toLog: false
-    persistence:
-      enabled: false
+  config:
+    upfDump:
+      enabled: true
+      dir: /var/log/upf/pfcp_dumps
+      upfName: my-upf-instance
+      maxBytes: 104857600  # 100 MiB total per-instance
+      maxFiles: 1000
+      toLog: false
+      persistence:
+        enabled: false
 
 This will mount an ``emptyDir`` into the pod at ``/var/log/upf/pfcp_dumps`` and
 the runtime will prune files when the directory exceeds ``maxBytes`` or
@@ -39,21 +40,22 @@ Use persistent storage (PVC)
 
 .. code-block:: yaml
 
-  upfDump:
-    enabled: true
-    dir: /var/log/upf/pfcp_dumps
-    upfName: upf-01
-    maxBytes: 1073741824  # 1 GiB
-    maxFiles: 10000
-    toLog: false
-    persistence:
+  config:
+    upfDump:
       enabled: true
-      size: 10Gi
-      storageClass: fast-ssd
+      dir: /var/log/upf/pfcp_dumps
+      upfName: upf-01
+      maxBytes: 1073741824  # 1 GiB
+      maxFiles: 10000
+      toLog: false
+      persistence:
+        enabled: true
+        size: 10Gi
+        storageClass: fast-ssd
 
 This configuration will cause the chart to create a PersistentVolumeClaim named
-``<release>-pfcp-dump-pvc`` and mount it into the ``pfcp-agent`` container at
-the configured ``dir``.
+``<upfName>-pfcp-dump-pvc`` (``upf-01-pfcp-dump-pvc`` here, or ``<release>-pfcp-dump-pvc`` when
+``upfName`` is empty) and mount it into the ``pfcp-agent`` container at the configured ``dir``.
 
 Notes
 ^^^^^
@@ -123,10 +125,12 @@ is off, URRs are ignored. Usage reporting needs per-flow measurement (``measure_
            enable_usage_reporting: true
            # urr_poll_interval: "5s" # how often URR usage is read from the datapath (at least "1s")
 
-- Supported reporting triggers are periodic, volume threshold and time threshold. A session message
-  with a URR that asks for anything else (another trigger, a quota, event measurement, and so on) is
-  refused with cause *Rule creation/modification Failure*; a usage report query is refused with
-  *Service not supported*.
+- Supported reporting triggers are periodic, volume threshold, time threshold and volume quota
+  (``VOLQU``). A session message with a URR that asks for anything else (another trigger, a time
+  quota, event measurement, and so on) is refused with cause *Rule creation/modification Failure*; a
+  usage report query is refused with *Service not supported*.
+- When a URR's volume quota is exhausted, the UPF reports it with the ``VOLQU`` trigger and drops the
+  URR's traffic at the application QER gate until the SMF grants a new quota or removes the URR.
 - When a session is deleted, or a URR is removed by a session modification, the UPF sends the final
   usage of each URR in the response with the ``TERMR`` trigger.
 

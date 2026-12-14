@@ -6,15 +6,20 @@ Introduction
 ============
 
 SD-Core™ is the Open Networking Foundation™ (ONF)'s open source, flexible, agile,
-scalable, and configurable dual-mode 4G/5G mobile core network solution that enables a
+scalable, and configurable 5G mobile core network solution that enables a
 cloud-based Connectivity-as-a-Service. SD-Core builds on and enhances ONF's 4G Open
-Mobile Evolved Core (OMEC)™ as well as the free5GC© core network platform to create a
-dual-mode solution that supports LTE, 5G NSA and 5G SA services optimized for hybrid-cloud
-environments.
+Mobile Evolved Core (OMEC)™ as well as the free5GC© core network platform. It was
+originally released as a dual-mode solution supporting LTE, 5G NSA and 5G SA services
+optimized for hybrid-cloud environments.
 
-Its centralized dual-mode mobile core control plane has been designed to control many UPFs
+.. note::
+   SD-Core 4G is deprecated. It is still packaged in the Helm charts, but it is no
+   longer developed or maintained, and it will be removed in a future release. Use the
+   5G core for new deployments.
+
+Its centralized mobile core control plane has been designed to control many UPFs
 distributed across many edge clouds around the world. This makes SD-Core the ideal open
-source platform to offer cloud-based Private 4G/5G connectivity services to enterprises
+source platform to offer cloud-based Private 5G connectivity services to enterprises
 as an enabler for Industry 4.0 transformation.
 
 SD-Core provides a rich set of APIs for runtime configurability of each of its services, as well
@@ -41,8 +46,8 @@ SD-Core provides the following core capabilities:
 
 SD-Core uses OMEC and free5GC as baseline components, integrates the two for dual-mode operation, and provides
 significant new functionality to optimize delivery of Connectivity-as-a-Service from the
-hybrid cloud. It is of course also possible to use SD-Core to provide 4G-only, or 5G-only
-connectivity using standard 3GPP interfaces.
+hybrid cloud. The OMEC-based 4G core, which also provides 5G NSA support, is deprecated
+(see the note above); new deployments should use the 5G core.
 
 In order to optimize for the hybrid cloud and to support emerging Industry 4.0 use cases,
 SD-Core includes multiple user plane functions (UPFs) to handle different classes of
@@ -51,13 +56,17 @@ enterprise traffic:
 - **Software-based UPF**: Provides high performance and scalability by leveraging acceleration
   technologies like DPDK, suitable for handling large numbers of devices and flows.
 
+SD-Core also includes an Application Function (AF), which lets an IMS P-CSCF request QoS for
+calls from the PCF over N5, and a Non-3GPP Interworking Function (N3IWF), which connects UEs
+over untrusted non-3GPP access such as WiFi.
+
 SD-Core is an Integral Part of Aether
 --------------------------------------
 
 SD-Core serves as an integral component of Aether, ONF's 5G Connected Edge platform
 for private mobile connectivity and edge cloud services. Key integration points include:
 
-- SD-Core provides the 4G/5G connectivity layer
+- SD-Core provides the 5G connectivity layer
 - The SD-Core control plane at the central site manages multiple user plane components
   distributed across Aether Edge sites
 

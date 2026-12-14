@@ -24,10 +24,12 @@ Network Functions
 - SMF: Session Management Function
 - NRF: Network Repository Function
 - NSSF: Network Slice Selection Function
-- PCF: Policy & Charging Function
+- PCF: Policy Control Function
 - AUSF: Authentication Server Function
 - UDM: Unified Data Management
 - UDR: Unified Data Repository
+- AF: Application Function
+- N3IWF: Non-3GPP Interworking Function
 - CHF: Charging Function
 - NWDAF: Network Data Analytics Function
 - NEF: Network Exposure Function
@@ -39,8 +41,13 @@ Network Functions
 
 3gpp Interfaces
 ---------------
+- N1: UE to AMF interface (NAS)
 - N2: gNodeB to AMF interface
+- N3: gNodeB to UPF interface (user plane)
 - N4: SMF to UPF interface
+- N5: AF to PCF interface
+- N6: UPF to data network interface
+- N9: UPF to UPF interface
 - SBI interface
 - S1AP: eNodeB to MME interface
 
