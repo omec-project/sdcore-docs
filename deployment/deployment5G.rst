@@ -21,7 +21,7 @@ Hardware Resource Requirements
 SD-Core does not need a large machine. A typical deployment, such as the one
 `Aether OnRamp <https://docs.aetherproject.org/onramp/overview.html>`_ installs, runs the whole 5G
 core, a UPF and gNBSim on a single machine: OnRamp's Quick Start CI runs it on standard
-GitHub-hosted Ubuntu runners (4 vCPUs and 16 GB of RAM).
+GitHub-hosted Ubuntu runners (4 virtual CPUs and 16 GB of RAM).
 
 What makes the chart defaults look large is the resource requests in the table below. They size
 each pod for a production deployment under load, and Kubernetes reserves them whether the pod uses
@@ -75,7 +75,7 @@ apply them, with equal limits unless noted, by default (``resources.enabled: tru
 
 .. important::
    Keep the MongoDB request of 2 CPU cores per ``mongod`` pod for a deployment with 10K+
-   subscribers. MongoDB is the control plane's shared datastore, and with less CPU it limits how many
+   subscribers. MongoDB is the control plane's shared database, and with less CPU it limits how many
    subscribers the core supports.
 
 .. list-table:: CPU & Memory Requests for 5G components (chart defaults)
