@@ -52,8 +52,11 @@ Hardware Resource Requirements
     - 4Gi
 
 .. note::
-   SD-Core deployment is tested on Intel/AMD hardware. There is WIP to run SD-Core
-   on ARM architecture.
+   SD-Core has been tested on the following Intel platforms:
+
+   - Server: Intel Xeon processors, including Ice Lake, Granite Rapids and Granite Rapids-D
+     (GNR-D).
+   - Client: Intel Core Ultra processors, including Panther Lake.
 
 Deployment Options
 ------------------

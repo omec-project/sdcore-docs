@@ -18,6 +18,66 @@ hosted on Docker Hub and GitHub Registry.
 Hardware Resource Requirements
 ------------------------------
 
+SD-Core does not need a large machine. A typical deployment, such as the one
+`Aether OnRamp <https://docs.aetherproject.org/onramp/overview.html>`_ installs, runs the whole 5G
+core, a UPF and gNBSim on a single machine: OnRamp's Quick Start CI runs it on standard
+GitHub-hosted Ubuntu runners (4 virtual CPUs and 16 GB of RAM).
+
+What makes the chart defaults look large is the resource requests in the table below. They size
+each pod for a production deployment under load, and Kubernetes reserves them whether the pod uses
+them or not. A typical deployment turns them off, so the pods use only what they need. OnRamp's
+values (``deps/5gc/roles/core/templates/sdcore-5g-values.yaml``):
+
+- set ``resources.enabled: false`` in ``5g-control-plane`` and ``omec-sub-provision``;
+- set ``resources.enabled`` in ``omec-user-plane`` (``bess-upf``) only when the UPF runs in DPDK
+  mode, which needs dedicated CPU cores and hugepages;
+- keep the chart's MongoDB defaults unless ``core.mongodb`` in ``vars/main.yml`` overrides them.
+  Its Quick Start CI sets one MongoDB member and no arbiter, with ``mongod`` requesting 250m CPU
+  and 256Mi of memory; do the same on a small machine.
+
+``resources.enabled`` does not cover MongoDB or Kafka: the chart always applies
+``5g-control-plane.mongodb.resources`` and ``5g-control-plane.kafka.resources``. With the defaults,
+the three MongoDB pods alone request 6.3 CPU cores (3 x 2.1), more than a four-core machine has, so
+on a small machine lower their requests as well. Do this only for a small deployment, such as a lab
+or a test with a few subscribers: MongoDB needs its 2 CPU cores per pod to support 10K+ subscribers
+(see `Resource Requests for Production`_). For example:
+
+.. code-block:: yaml
+
+   5g-control-plane:
+     resources:
+       enabled: false
+     mongodb:
+       resources:
+         mongod:
+           requests:
+             cpu: 250m        # per pod; the limits (4 CPU, 2Gi) stay
+             memory: 512Mi
+
+   omec-sub-provision:
+     resources:
+       enabled: false
+
+   omec-user-plane:   # the bess-upf chart in the umbrella chart
+     resources:
+       enabled: false
+
+This leaves MongoDB requesting about 1 CPU core (3 x 0.35) in total. A few small UPF helper containers
+(0.128 CPU each) and the hugepages, when enabled, keep their requests. When Kafka is enabled, lower
+``5g-control-plane.kafka.resources`` the same way if needed.
+
+Resource Requests for Production
+""""""""""""""""""""""""""""""""
+
+For a production deployment, or a test of the core under load, keep the requests on. The charts
+apply them, with equal limits unless noted, by default (``resources.enabled: true`` in
+``5g-control-plane``, ``omec-sub-provision`` and ``bess-upf``):
+
+.. important::
+   Keep the MongoDB request of 2 CPU cores per ``mongod`` pod for a deployment with 10K+
+   subscribers. MongoDB is the control plane's shared database, and with less CPU it limits how many
+   subscribers the core supports.
+
 .. list-table:: CPU & Memory Requests for 5G components (chart defaults)
   :widths: 5 5 5
   :header-rows: 1
@@ -77,43 +137,12 @@ Hardware Resource Requirements
     - 2 CPU Cores (``bessd``) + about 0.9 for the other containers
     - 2Gi (``bessd``) + about 450Mi for the other containers, plus 2 x 1Gi hugepages when enabled
 
-The charts apply these requests, with equal limits unless noted, by default
-(``resources.enabled: true`` in ``5g-control-plane``, ``omec-sub-provision`` and ``bess-upf``). On a
-machine too small for them, such as a test installation, set ``resources.enabled: false`` in those
-charts or lower the requests.
-
-``resources.enabled`` does not cover MongoDB or Kafka: the chart always applies
-``5g-control-plane.mongodb.resources`` and ``5g-control-plane.kafka.resources``. With the defaults,
-the three MongoDB pods alone request 6.3 CPU cores (3 x 2.1), more than a four-core machine has, so
-lower their requests as well. For example:
-
-.. code-block:: yaml
-
-   5g-control-plane:
-     resources:
-       enabled: false
-     mongodb:
-       resources:
-         mongod:
-           requests:
-             cpu: 250m        # per pod; the limits (4 CPU, 2Gi) stay
-             memory: 512Mi
-
-   omec-sub-provision:
-     resources:
-       enabled: false
-
-   omec-user-plane:   # the bess-upf chart in the umbrella chart
-     resources:
-       enabled: false
-
-This leaves MongoDB requesting about 1 CPU core (3 x 0.35) in total. A few small UPF helper containers
-(0.128 CPU each) and the hugepages, when enabled, keep their requests. When Kafka is enabled, lower
-``5g-control-plane.kafka.resources`` the same way if needed.
-
 .. note::
-   SD-Core deployment is tested on Intel/AMD hardware. There is WIP to run SD-Core
-   on ARM architecture.
+   SD-Core has been tested on the following Intel platforms:
+
+   - Server: Intel Xeon processors, including Ice Lake, Granite Rapids and Granite Rapids-D
+     (GNR-D).
+   - Client: Intel Core Ultra processors, including Panther Lake.
 
 Deployment Options
 ------------------
