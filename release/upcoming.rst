@@ -24,6 +24,9 @@ Deployment
     - New Application Function (AF) for IMS: the P-CSCF asks it for QoS on a call over a
       northbound HTTP API, and it creates, updates and deletes the application session at the
       PCF (N5).
+    - SD-Core has been tested on Intel Xeon server platforms (Ice Lake, Granite Rapids and
+      Granite Rapids-D) and on Intel client platforms such as Panther Lake. See
+      :ref:`deployment_5G_guide`.
     - Container images now default to a non-root user (UID 1000).
     - The control-plane charts run the network functions as UID 1000 also with core dumps
       enabled (``config.coreDump.enabled``): only the core dump init container runs as root.
