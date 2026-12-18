@@ -158,6 +158,7 @@ gNBSim
 gNBs
 gNodeB
 gNodeBs
+gRPC
 gc
 gerrit
 gnb
