@@ -24,6 +24,7 @@ GBR
 GC
 GNR
 GPSI
+GSM
 Gbps
 Gerrit
 Gi
@@ -292,6 +293,7 @@ uereqpdusessrelease
 uerouting
 uetriggservicereq
 ul
+unmaintained
 unsuffixed
 untrusted
 upf

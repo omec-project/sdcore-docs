@@ -56,6 +56,10 @@ Deployment
 UPF
 """
 
+    - The UPF's slice rate API (``/v1/config/network-slices``) is off by default
+      (``cpiface.enable_slice_config_api``), since it has no authentication, and it answers with an
+      error when the datapath refuses or does not confirm the slice meter (UPF 2.6.8, Helm charts 6.1.9).
+    - The UPF keeps its gRPC connection to BESS ready when idle (UPF 2.6.8).
     - The UPF's slice rate API (``/v1/config/network-slices``) no longer applies a request it
       refused as malformed (UPF 2.6.7, Helm charts 6.1.8). Before, such a request also set an
       unlimited slice meter.
@@ -76,6 +80,23 @@ UPF
 Control Plane
 """""""""""""
 
+    - Simapp applies changes to its ConfigMap while it runs (simapp 1.10.2 and Helm charts 6.1.9; not
+      for the deprecated and unmaintained 4G core). It sends subscribers, then device groups, then
+      network slices, sends again what the WebUI refused with the next change, and now notices DNS
+      server changes. See :doc:`../configuration/config_simapp`.
+    - WebUI refuses device group ``ip-domains`` entries without a valid DNN, a DNN listed twice in a
+      group, and invalid or overlapping UE IP pools, and lists each DNN of a slice once
+      (WebUI 3.1.7, Helm charts 6.1.9).
+    - SMF can give UEs a P-CSCF address per DNN (``pcscf-primary``; SMF 4.3.7, Helm charts 6.1.9).
+    - SMF keeps UE addresses in use reserved when its configuration changes and, with the DB store,
+      after a restart (SMF 4.3.7).
+    - SMF no longer sends the UPF changes for data paths that are not active, reports to the PCF
+      whether PCC rules added or changed in an established session took effect, and acts on
+      5GSM STATUS messages from the UE (SMF 4.3.7).
+    - PCF takes the ARP preemption settings of the session rule from the subscription, and binds an
+      application session only to a PDU session of the UE that the request names (PCF 3.2.4).
+    - PCF fixes for IMS calls: precedence and identifiers of media rules, uplink packet filters, and
+      event reports to the AF (PCF 3.2.4).
     - Simapp can set guaranteed bit rates (``app-gbr-uplink``, ``app-gbr-downlink``) and
       ``charging-data`` on application filtering rules (simapp 1.10.1, Helm charts 6.1.8); before,
       only the REST API could.
@@ -99,7 +120,8 @@ Control Plane
       address.
     - An application filtering rule can carry charging data (``charging-data``: rating group,
       service ID, online/offline, metering method), which the PCF passes to the SMF in the PCC
-      rule. The ``openapi`` module adds an ``Nchf_ConvergedCharging`` client.
+      rule (PCF 3.2.4, Helm charts 6.1.9); the SMF does not charge with it yet.
+      The ``openapi`` module adds an ``Nchf_ConvergedCharging`` client.
     - WebUI refuses slices a UPF could not install: port ranges that are out of order, outside
       0-65535 or wider than 100 ports, and more distinct rule shapes per UPF than
       ``upf-rule-shape-limit`` allows (default 8, at most 128).
