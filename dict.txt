@@ -12,6 +12,7 @@ Autoscaling
 Backend
 Balancer
 Bitnami
+CC
 CNTi
 De
 Demux
@@ -19,6 +20,7 @@ Deregister
 Deregistration
 Dockerfile
 Downlink
+ETSI
 FQDN
 GBR
 GC
@@ -40,6 +42,7 @@ IPsec
 IPv
 Keepalive
 Kubernetes
+LI
 LTE
 MME
 MSISDN
@@ -71,7 +74,9 @@ OpenSSF
 PCF
 PCRF
 PFCP
+POI
 QoS
+README
 Radisys
 Reachability
 Resynchronization

@@ -58,7 +58,8 @@ High Level Summary
 
 * High Level Features Not supported
     * Charging Interfaces
-    * Lawful Intercept
+    * Lawful Intercept (from UPF 2.7.0 the UPF can act as the point of interception for
+      content, but the SMF side, which tasks it, is not released yet)
     * URLLC (Ultra-Reliable Low Latency Communication)
     * Location Based Services
     * Inter-AMF N2 based handover (requires N14)
