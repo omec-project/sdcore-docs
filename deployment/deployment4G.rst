@@ -153,8 +153,11 @@ not enough for 4G:
   (``slice1``, which uses ``gnbsim-user-group1``) unless you set those lists too (see
   :doc:`../configuration/config_simapp`). Settings that Simapp 1.7.0 does not know, such as
   ``max-workers``, are ignored.
+- Simapp 1.7.0 does not apply changes to its ConfigMap while it runs with Helm charts 2.0.0 or
+  later, 6.1.9 included. Restart its pod to send the configuration again.
 
-This combination of the 4G charts and Simapp 1.7.0 is not tested in CI; 4G is deprecated.
+This combination of the 4G charts and Simapp 1.7.0 is not tested in CI; 4G is deprecated and
+unmaintained.
 
 For detailed explanations of the supported Helm values, refer to the Configuration
 section below.

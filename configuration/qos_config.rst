@@ -131,4 +131,9 @@ BESS UPF Slice rate Configuration
              n3_burst_bytes: 12500000 # 10ms * 1Gbps
 
 .. note::
-  TBD : add REST api documentation to change slice QoS rates.
+  The UPF can also change the slice meter at runtime through an HTTP API (``POST`` or ``PUT``
+  ``/v1/config/network-slices`` on ``http_port``, 8080 by default). From UPF 2.6.8 (Helm charts
+  6.1.9) the API is off by default: set ``enable_slice_config_api: true`` under ``cpiface`` to serve
+  it. It has no authentication and shares its port with ``/metrics``, so anyone who can reach the
+  metrics can change the rate limit. It answers 201 once the datapath has installed the meter, and
+  500 or 504 when the datapath refused it or did not confirm it.

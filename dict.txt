@@ -24,6 +24,7 @@ GBR
 GC
 GNR
 GPSI
+GSM
 Gbps
 Gerrit
 Gi
@@ -157,6 +158,7 @@ gNBSim
 gNBs
 gNodeB
 gNodeBs
+gRPC
 gc
 gerrit
 gnb
@@ -292,6 +294,7 @@ uereqpdusessrelease
 uerouting
 uetriggservicereq
 ul
+unmaintained
 unsuffixed
 untrusted
 upf

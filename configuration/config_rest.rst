@@ -107,11 +107,26 @@ for all users in this group.
    }
 
 ``ip-domains`` is a list: add one entry per DNN to give the group's subscribers several DNNs, each
-with its own UE IP pool and QoS. ``bitrate-unit`` is ``bps``, ``Kbps``, ``Mbps`` or ``Gbps``; the
+with its own UE IP pool and QoS. Each entry needs a ``dnn``, a DNN may appear only once per group
+(ignoring case), and the ``ue-ip-pool`` prefixes of a group must not overlap. Several device groups of a
+slice may serve the same DNN. ``bitrate-unit`` is ``bps``, ``Kbps``, ``Mbps`` or ``Gbps``; the
 WebUI stores the rates in bps, so a GET returns them with ``bitrate-unit: bps``. An optional
 ``msisdns`` list gives the subscribers their MSISDNs (GPSI), in the same order as the IMSIs.
 ``arp`` is the ARP priority level (1 to 15). ``pdb`` and ``pelr`` are accepted and stored,
 but no network function currently uses them.
+
+For IMS, an optional ``pcscf-primary`` in an ``ip-domains`` entry sets the P-CSCF IPv4 address that the
+SMF gives UEs on that DNN when they ask for one. It needs SMF 4.3.7 or later (Helm charts 6.1.9 or
+later). For a DNN without it, the SMF uses its own ``pcscfInfos.ipv4`` setting (``smfcfg.yaml``), as
+earlier versions do for every DNN.
+
+.. code-block:: json
+
+   {
+       "dnn": "ims",
+       "ue-ip-pool": "10.92.0.0/16",
+       "pcscf-primary": "10.93.0.10"
+   }
 
 **DELETE Request** - Remove a device group:
 
@@ -290,7 +305,8 @@ configured against a standardized Non-GBR 5QI, since nothing would be guaranteed
        }
    }
 
-A rule can also carry charging data for its PCC rule, which the PCF passes to the SMF:
+A rule can also carry charging data for its PCC rule, which the PCF passes to the SMF from PCF 3.2.4
+(Helm charts 6.1.9). The SMF does not charge for traffic with it yet:
 
 .. code-block:: json
 
@@ -318,6 +334,12 @@ HTTP 400 and a message naming the problem:
   between 1 and 16777215.
 - A device group ``traffic-class`` whose ``qci`` is not a standardized Non-GBR 5QI (see the note
   above), or a negative or too large device group rate.
+- A device group ``ip-domains`` entry without a ``dnn``, or with a DNN that is not valid (TS 23.003
+  clause 9.1.1: dot-separated labels of letters, digits and hyphens, each starting and ending with a
+  letter or digit, at most 62 characters, not starting with ``rac``, ``lac``, ``sgsn`` or ``rnc`` and
+  not ending in ``.gprs``). A DNN listed twice in one group (case is ignored), a ``ue-ip-pool`` that is
+  not an IP prefix, or overlapping pools in one group. These checks need WebUI 3.1.7 or later (Helm
+  charts 6.1.9 or later).
 - An application filtering rule without a ``traffic-class``.
 - A rule rate (``app-mbr-*``, ``app-gbr-*``) that is negative or above 2147483647 bps (about
   2.1 Gbps) once converted from its ``bitrate-unit``.

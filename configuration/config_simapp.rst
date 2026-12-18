@@ -82,8 +82,8 @@ The following YAML configuration shows the initial setup for Simapp:
 
 ``sub-provision-endpt`` is the WebUI's REST endpoint: in the SD-Core Helm charts its Service is
 ``webui`` on port 5000. Simapp provisions every device group and network slice in its
-configuration. A device group's ``ip-domains`` is a list, with one entry per DNN. The deprecated 4G
-WebUI (``config4g``) needs an older Simapp and a different device-group format; see
+configuration. A device group's ``ip-domains`` is a list, with one entry per DNN. The deprecated and
+unmaintained 4G WebUI (``config4g``) needs an older Simapp and a different device-group format; see
 :ref:`deployment_4G_guide`.
 
 Other Simapp Options
@@ -97,6 +97,8 @@ Other Simapp Options
   number of digits.
 - ``max-workers`` under ``configuration`` sets how many requests Simapp sends to the WebUI in
   parallel (default 50).
+- ``pcscf-primary`` in an ``ip-domains`` entry sets the P-CSCF IPv4 address the SMF gives UEs on that
+  DNN, for IMS. It needs SMF 4.3.7 or later (Helm charts 6.1.9 or later); see :doc:`config_rest`.
 - ``app-gbr-uplink``, ``app-gbr-downlink`` and ``charging-data`` need simapp 1.10.1 or later
   (Helm charts 6.1.8 or later). Simapp 1.10.0 and earlier ignore them without an error, so the
   rule is provisioned without them.
@@ -105,7 +107,7 @@ Other Simapp Options
   :doc:`config_rest`).
 - ``charging-data`` in an application filtering rule sets the charging data of its PCC rule, with the
   same fields as the REST API: ``rating-group``, ``service-id``, ``online``, ``offline`` and
-  ``metering-method``. For example:
+  ``metering-method``. The PCF passes it to the SMF from PCF 3.2.4 (Helm charts 6.1.9). For example:
 
   .. code-block:: yaml
 
@@ -117,6 +119,42 @@ Other Simapp Options
 
 Configuration Modification through Simapp Interface
 ----------------------------------------------------
+
+Simapp watches its configuration file and sends the WebUI what changed: new, changed and removed
+device groups and network slices, and new and removed subscribers. Edit the ``simapp`` ConfigMap, or
+change the Helm values and run ``helm upgrade``; Simapp does not need a restart. Kubernetes updates
+the file in the pod some time after the ConfigMap changes, usually within about a minute.
+
+Simapp sends subscribers first, then device groups, then network slices, and waits for each step to
+finish before it starts the next. A device group whose subscribers were sent again, and a network slice
+whose device groups were sent again, are sent again too.
+
+- A request that the WebUI does not answer, or answers with a server error, is retried, and the steps
+  after it wait. A new change of the file stops the retries, so you can correct or remove what fails.
+- What the WebUI refuses (HTTP 4xx) is logged and does not hold up the rest. Simapp sends it again
+  with the next change of the file, together with what depends on it, until the WebUI accepts it.
+
+.. note::
+   This needs Helm charts 6.1.9 and simapp 1.10.2, or later. With Helm charts 2.0.0 to 6.1.8,
+   a running Simapp does not apply ConfigMap changes. Restart it to send the whole configuration again:
+
+   .. code-block:: bash
+
+      kubectl rollout restart deployment simapp -n <namespace>
+
+   A restart adds new subscribers, and adds or replaces device groups and network slices. It does not
+   change existing subscribers or delete what was removed from the configuration. Use the REST API
+   for that (see :doc:`config_rest`).
+
+These changes are not sent to the WebUI while Simapp runs:
+
+- The ``plmnId``, ``opc``, ``op``, ``key`` or ``sequenceNumber`` of an existing subscriber. Simapp logs
+  a warning.
+- The ``slice-id`` of an existing network slice, when nothing else in the slice or its device groups
+  changes.
+
+When Simapp starts, it sends its whole configuration. A device group or network slice that the WebUI
+already has is replaced; a subscriber it already has is left as it is.
 
 Adding New Subscribers
 """"""""""""""""""""""
@@ -132,7 +170,7 @@ To add subscribers to an already running 5G core:
 2. Update the ``subscribers`` section in the configuration
 3. Save and exit the editor
 
-The changes will be automatically applied within 60 seconds. In the example below, we update
+The changes are applied automatically, usually within about a minute. In the example below, we update
 ``ueId-end`` from ``208014567891205`` to ``208014567891210``, which adds 5 new subscribers.
 
 .. code-block:: yaml
@@ -203,8 +241,8 @@ The changes will be automatically applied within 60 seconds. In the example belo
                    upf-port: 8805
 
 .. note::
-        There is no need to restart simapp after configmap change. New config will be automatically
-        reloaded and updated configuration is passed to SD-Core.
+        With Helm charts 6.1.9 and simapp 1.10.2 or later, there is no need to restart simapp after a
+        ConfigMap change: it reloads the configuration and sends the changes to SD-Core.
 
 Deleting Subscribers
 """"""""""""""""""""
@@ -220,7 +258,7 @@ To remove subscribers from an already running 5G core:
 2. Update the ``subscribers`` section to reduce the range
 3. Save and exit the editor
 
-The changes will be automatically applied within 60 seconds. In the example below, we update
+The changes are applied automatically, usually within about a minute. In the example below, we update
 ``ueId-end`` from ``208014567891210`` to ``208014567891208``, which removes 2 subscribers
 from the 5G core.
 
@@ -295,7 +333,7 @@ Adding subscribers with multiple subscriber ranges
 If 5G core is already started and subscriber needs to be added in the 5G-Core then do the following,
 
 Run the command -  ``kubectl edit configmap simapp -n <namespace>`` and update subscribers section.
-Once config is updated then save the file and exit from the file. Subscribers will get added within 60 seconds.
+Once config is updated then save the file and exit from the file. Subscribers are usually added within about a minute.
 In below we are adding new subscriber range 208014567891216 to 208014567891220. This will add 5 new subscribers.
 If you have multiple ranges with different key & opc values then adding multiple subscriber blocks helps.
 

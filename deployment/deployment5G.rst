@@ -298,6 +298,8 @@ It is important to understand usage of following flags
   Enable this flag to preserve AMF context or SMF PDU session into Database.
   This is required for any AMF/SMF instance to load session/context of any
   other instance which being fault recovered.
+  With it, the SMF (4.3.7 or later) also keeps the UE addresses of stored sessions reserved after a
+  restart, so it does not give them to other UEs.
 
 - **UPF-Adapter** :
   Deployed by default between the SMF instances and the UPF. It is required when the UPF does not
@@ -530,6 +532,10 @@ The config should mention details about DNN, UE's IMSI and preferred IP-Address 
                  imsiIpInfo:
                    supi-123456789012341: "172.250.237.10"
                    supi-123456789012342: "172.250.237.11"
+
+With the SMF DB store enabled, a stored session of another subscriber may still have an address that
+was just made static. The SMF (4.3.7 or later) then refuses the static subscriber's session until the
+other one is released.
 
 Other Chart Options
 '''''''''''''''''''
