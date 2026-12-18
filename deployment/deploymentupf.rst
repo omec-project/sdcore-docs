@@ -320,3 +320,6 @@ Other UPF Chart Options
   A rule that matches the UE address exactly, as every filter the WebUI writes does, is indexed by
   UE address and takes no mask; each other application filtering rule shape in use takes two, one
   per direction. See the UPF repository's ``conf/upf.jsonc`` and ``docs/configuration-guide.md``.
+- ``images.tags.bess`` and ``images.tags.pfcp``: keep the two UPF images at the same version. From UPF
+  2.7.0 (Helm charts 6.2.0) the PFCP agent writes a forwarding rule that an older BESS image refuses,
+  and the other way around, so with mismatched images no session forwards traffic.

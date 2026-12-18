@@ -60,6 +60,13 @@ UPF
       (``cpiface.enable_slice_config_api``), since it has no authentication, and it answers with an
       error when the datapath refuses or does not confirm the slice meter (UPF 2.6.8, Helm charts 6.1.9).
     - The UPF keeps its gRPC connection to BESS ready when idle (UPF 2.6.8).
+    - The UPF can act as the Lawful Interception point of interception for content (CC-POI): the
+      SMF tasks it over ``LI_T3`` and asks for duplication with the PFCP ``DUPL`` apply-action, and the UPF
+      delivers the copies over X3 (ETSI TS 103 221). It is off unless the UPF configuration has an
+      ``li`` block, and it needs an SMF that supports it, which is not released yet (UPF 2.7.0, Helm
+      charts 6.2.0). See the `LI README <https://github.com/omec-project/util/blob/main/li/README.md>`_.
+    - The ``upf-bess`` and ``upf-pfcp`` images must be at the same version from UPF 2.7.0: a mismatch
+      makes every forwarding rule fail (Helm charts 6.2.0 set both).
     - The UPF's slice rate API (``/v1/config/network-slices``) no longer applies a request it
       refused as malformed (UPF 2.6.7, Helm charts 6.1.8). Before, such a request also set an
       unlimited slice meter.
