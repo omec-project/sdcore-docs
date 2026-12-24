@@ -2,6 +2,9 @@
    SPDX-FileCopyrightText: © 2022 Open Networking Foundation <support@opennetworking.org>
    SPDX-License-Identifier: Apache-2.0
 
+.. meta::
+   :description: How to deploy the Aether SD-Core BESS-based 5G User Plane Function (UPF) on Kubernetes, including UPF modes and chart defaults.
+
 .. _deployment_upf_guide:
 
 UPF Deployment Guide

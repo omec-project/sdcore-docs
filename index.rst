@@ -3,18 +3,24 @@
    SPDX-FileCopyrightText: © 2020 Open Networking Foundation <support@opennetworking.org>
    SPDX-License-Identifier: Apache-2.0
 
-SD-Core
-=======
+.. meta::
+   :description: Aether SD-Core is an open source, cloud native 5G core based on 3GPP Release 18, for private 5G networks on Kubernetes.
+
+Aether SD-Core: open source 5G core
+===================================
 
 The SD-Core project is a 5G disaggregated mobile core optimized for public
 cloud deployment in concert with distributed edge clouds. It exposes standard 3GPP interfaces
 enabling use of SD-Core as a conventional mobile core. SD-Core is an integral component
-of Aether, ONF's 5G Connected Edge platform for
-private mobile connectivity and edge cloud services. It can be rapidly deployed
+of Aether, the Linux Foundation's open source platform for
+private 5G connectivity and edge cloud services. It can be rapidly deployed
 pre-integrated with Aether, as a standalone 5G mobile core, or as control and
 dataplane (UPF) components integrated into custom designed solutions. This range
 of versatility makes the open source SD-Core platform ideally suited for the
 broadest range of use cases and deployment scenarios.
+
+SD-Core is based on the 3GPP Release 18 specifications, the first 5G-Advanced release. It
+implements a subset of Release 18; see :ref:`5g-compliance` for the supported features.
 
 .. note::
    SD-Core 4G is deprecated. It is still packaged in the Helm charts, but it is no
@@ -33,18 +39,18 @@ Getting Started with SD-Core
 
 Learn more about SD-Core:
 
-- `SD-Core Website <https://opennetworking.org/sd-core/>`_
-- `SD-Core Whitepaper <https://opennetworking.org/wp-content/uploads/2021/07/SD-Core-Technical-White-Paper-FINAL-1.pdf>`_
+- `SD-Core Website <https://aetherproject.org/sd-core/>`_
+- `SD-Core Whitepaper <https://aetherproject.org/wp-content/uploads/sites/11/2024/05/SD-Core-Technical-White-Paper-FINAL-1.pdf>`_
 - `SD-Core Webinar <https://www.youtube.com/watch?v=-eQzbSxXgSU>`_
-- `SD-Core Wiki <https://wiki.opennetworking.org/display/COM/SD-Core>`_
+- `SD-Core source code <https://github.com/omec-project>`_
 - `SD-Core Public Folder <https://drive.google.com/drive/folders/1dM5b0B65LkQQ0dGK1m-iIceRJfAASEm1>`_
 
 
 Community
 ---------
 
-Information about participating in the SD-Core community and development process
-can be found on the `SD-Core Wiki <https://wiki.opennetworking.org/display/COM/SD-Core>`_.
+SD-Core is developed on `GitHub <https://github.com/omec-project>`_. To report a problem or
+contribute a change, open an issue or a pull request in the repository it belongs to.
 
 Stay in touch by joining:
 

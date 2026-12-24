@@ -2,6 +2,9 @@
    SPDX-FileCopyrightText: © 2020 Open Networking Foundation <support@opennetworking.org>
    SPDX-License-Identifier: Apache-2.0
 
+.. meta::
+   :description: What Aether SD-Core is: an open source 5G mobile core whose central control plane manages user plane functions (UPFs) across many edge clouds.
+
 Introduction
 ============
 
@@ -11,6 +14,9 @@ cloud-based Connectivity-as-a-Service. SD-Core builds on and enhances ONF's 4G O
 Mobile Evolved Core (OMEC)™ as well as the free5GC© core network platform. It was
 originally released as a dual-mode solution supporting LTE, 5G NSA and 5G SA services
 optimized for hybrid-cloud environments.
+
+SD-Core's 5G core is based on the 3GPP Release 18 specifications and implements a subset of
+them; see :ref:`5g-compliance` for the supported features.
 
 .. note::
    SD-Core 4G is deprecated. It is still packaged in the Helm charts, but it is no
