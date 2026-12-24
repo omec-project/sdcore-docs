@@ -2,9 +2,12 @@
    SPDX-FileCopyrightText: © 2020 Open Networking Foundation <support@opennetworking.org>
    SPDX-License-Identifier: Apache-2.0
 
+.. meta::
+   :description: 3GPP Release 18 procedures, interfaces and features supported by the Aether SD-Core open source 5G core.
+
 .. _5g-compliance:
 
-5G - 3GPP Release Compliance
+3GPP Release 18 support (5G)
 ============================
 
 SD-Core's 5G core is built on the 3GPP Release 18 versions of its protocol specifications:

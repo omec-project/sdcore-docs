@@ -58,6 +58,7 @@ extensions = [
     'sphinx.ext.ifconfig',
     'sphinx.ext.mathjax',
     'sphinx.ext.todo',
+    'sphinx_sitemap',
     'sphinxcontrib.spelling',
 ]
 
@@ -109,6 +110,18 @@ pygments_style = None
 # a list of builtin themes.
 #
 html_theme = 'furo'
+
+# Used in the title of every page.
+html_title = 'Aether SD-Core documentation'
+
+# Published address of the docs, used for canonical URLs and sitemap.xml.
+html_baseurl = 'https://docs.sd-core.aetherproject.org/'
+
+# Pages are published at the root, without a language or version directory.
+sitemap_url_scheme = '{link}'
+
+# Files copied as they are to the root of the site.
+html_extra_path = ['robots.txt']
 
 html_logo = '_static/sdcore.svg'
 
@@ -248,7 +261,6 @@ todo_include_todos = True
 linkcheck_ignore = [
     r'https://jenkins.aetherproject.org/.*',
     r'https://gerrit.opencord.org/.*',
-    r'https://wiki.opennetworking.org/.*',
     r'https?://opennetworking\.org/.*',
     r'https://aether5g-project\.slack\.com.*',
 ]

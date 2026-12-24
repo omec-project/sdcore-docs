@@ -2,6 +2,9 @@
    SPDX-FileCopyrightText: © 2020 Open Networking Foundation <support@opennetworking.org>
    SPDX-License-Identifier: Apache-2.0
 
+.. meta::
+   :description: Architecture of the Aether SD-Core open source 5G core: network functions, user plane and configuration APIs.
+
 SD-Core as a Cloud Managed Service
 ==================================
 

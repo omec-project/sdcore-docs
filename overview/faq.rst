@@ -2,6 +2,9 @@
    SPDX-FileCopyrightText: © 2020 Open Networking Foundation <support@opennetworking.org>
    SPDX-License-Identifier: Apache-2.0
 
+.. meta::
+   :description: Answers to common questions about the Aether SD-Core open source 5G core, including 4G support, roaming and charging.
+
 Frequently Asked Questions
 ==========================
 

@@ -3,6 +3,9 @@
    SPDX-FileCopyrightText: © 2020 Open Networking Foundation <support@opennetworking.org>
    SPDX-License-Identifier: Apache-2.0
 
+.. meta::
+   :description: How to deploy the Aether SD-Core open source 5G core on Kubernetes with Helm, including hardware requirements.
+
 .. _deployment_5G_guide:
 
 5G Deployment Guide
