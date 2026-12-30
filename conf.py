@@ -20,7 +20,12 @@
 # import sys
 # sys.path.insert(0, os.path.abspath('.'))
 
+import html
 import os
+import posixpath
+import shutil
+from pathlib import Path
+from urllib.parse import quote
 
 def get_version():
     with open("VERSION") as f:
@@ -267,3 +272,63 @@ linkcheck_ignore = [
 
 linkcheck_timeout = 3
 linkcheck_retries = 2
+
+# -- Redirects from the old /main/ and /master/ addresses --------------------
+
+# The docs used to be published under /master/ and then /main/, and other sites
+# still link there.
+old_prefixes = ['main', 'master']
+
+# Every current page gets a redirect automatically; these pages were renamed or
+# replaced, so they are listed by hand (old name: current name).
+renamed_pages = {
+    'deployment/deployment': 'deployment/deployment4G',
+    'deployment/deploymentgnbsim': 'developer/gnbsim',
+    'deployment/deploymentueransim': 'deployment/deployment5G',
+    'developer/aiab': 'deployment/deployment4G',
+    'developer/aiab5g': 'deployment/deployment5G',
+}
+
+# GitHub Pages has no server-side redirects. Search engines treat an immediate
+# meta refresh as a permanent one; the script also keeps the #section.
+redirect_page = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Page moved</title>
+<link rel="canonical" href="{canonical}">
+<script>location.replace("{target}" + location.hash)</script>
+<meta http-equiv="refresh" content="0; url={target}">
+</head>
+<body><p>This page has moved to <a href="{target}">{canonical}</a>.</p></body>
+</html>
+"""
+
+
+def write_redirects(app, exception):
+    if exception or app.builder.name != 'html':
+        return
+
+    pages = {page: page for page in app.env.found_docs}
+    for old, new in renamed_pages.items():
+        if new not in pages:
+            raise ValueError(f"renamed_pages: {old} points to {new}, which doesn't exist")
+        pages.setdefault(old, new)
+
+    outdir = Path(app.outdir)
+    for prefix in old_prefixes:
+        for old, new in pages.items():
+            redirect = outdir / prefix / f'{old}.html'
+            redirect.parent.mkdir(parents=True, exist_ok=True)
+            target = posixpath.relpath(f'{new}.html', posixpath.dirname(f'{prefix}/{old}'))
+            redirect.write_text(redirect_page.format(
+                canonical=html.escape(app.config.html_baseurl + quote(f'{new}.html')),
+                target=html.escape(quote(target)),
+            ), encoding='utf-8')
+
+        # Lets other Sphinx projects that use the old address in intersphinx build
+        shutil.copyfile(outdir / 'objects.inv', outdir / prefix / 'objects.inv')
+
+
+def setup(app):
+    app.connect('build-finished', write_redirects)
